@@ -12,28 +12,24 @@ pub const FileType = enum {
 };
 
 pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
-    const basename = std.fs.path.basename(sub_path);
-    const dirname = path_util.dirname(sub_path);
-
-    var parent_dir = if (std.mem.eql(u8, dirname, "."))
-        dir
-    else
-        try dir.openDir(dirname, .{ .iterate = true });
-    defer if (!std.mem.eql(u8, dirname, ".")) parent_dir.close();
-
-    var it = parent_dir.iterate();
-    while (try it.next()) |entry| {
-        if (std.mem.eql(u8, entry.name, basename)) {
-            return switch (entry.kind) {
-                .file => .file,
-                .directory => .directory,
-                .sym_link => .symlink,
-                else => .other,
+    var link_buf: [std.fs.max_path_bytes]u8 = undefined;
+    if (dir.readLink(sub_path, &link_buf)) |_| {
+        return .symlink;
+    } else |read_err| switch (read_err) {
+        error.NotLink => {
+            const stat = dir.statFile(sub_path) catch |stat_err| switch (stat_err) {
+                error.FileNotFound => return ZowError.FileNotFound,
+                error.AccessDenied => return ZowError.PermissionDenied,
+                else => return stat_err,
             };
-        }
+            if ((stat.mode & std.posix.S.IFMT) == std.posix.S.IFDIR) return .directory;
+            if ((stat.mode & std.posix.S.IFMT) == std.posix.S.IFREG) return .file;
+            return .other;
+        },
+        error.FileNotFound => return ZowError.FileNotFound,
+        error.AccessDenied => return ZowError.PermissionDenied,
+        else => return read_err,
     }
-
-    return ZowError.FileNotFound;
 }
 
 pub fn exists(dir: std.fs.Dir, sub_path: []const u8) bool {
