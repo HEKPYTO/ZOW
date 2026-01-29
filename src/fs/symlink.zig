@@ -36,7 +36,17 @@ pub fn createSymlink(target: []const u8, link_path: []const u8) !void {
         return ZowError.AbsoluteSymlink;
     }
 
-    std.posix.symlink(target, link_path) catch |err| switch (err) {
+    const parent_path = path_util.dirname(link_path);
+    const link_name = std.fs.path.basename(link_path);
+
+    var parent_dir = std.fs.cwd().openDir(parent_path, .{}) catch |err| switch (err) {
+        error.FileNotFound => return ZowError.FileNotFound,
+        error.AccessDenied => return ZowError.PermissionDenied,
+        else => return ZowError.CannotCreateLink,
+    };
+    defer parent_dir.close();
+
+    parent_dir.symLink(target, link_name, .{}) catch |err| switch (err) {
         error.PathAlreadyExists => return ZowError.FileExists,
         error.AccessDenied => return ZowError.PermissionDenied,
         else => return ZowError.CannotCreateLink,

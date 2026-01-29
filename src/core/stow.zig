@@ -146,7 +146,7 @@ pub const StowEngine = struct {
         target_dir: std.fs.Dir,
         package_name: []const u8,
     ) !void {
-        var pkg_dir = stow_dir.openDir(package_name, .{}) catch |err| switch (err) {
+        var pkg_dir = stow_dir.openDir(package_name, .{ .iterate = true }) catch |err| switch (err) {
             error.FileNotFound => return ZowError.FileNotFound,
             else => return err,
         };
@@ -209,7 +209,7 @@ pub const StowEngine = struct {
 
                 try self.tasks.addCreateDir(target_full);
 
-                var sub_pkg_dir = try pkg_dir.openDir(node_name, .{});
+                var sub_pkg_dir = try pkg_dir.openDir(node_name, .{ .iterate = true });
                 defer sub_pkg_dir.close();
 
                 std.fs.cwd().makePath(target_full) catch {};
@@ -240,7 +240,7 @@ pub const StowEngine = struct {
                 return;
             }
 
-            var sub_pkg_dir = try pkg_dir.openDir(node_name, .{});
+            var sub_pkg_dir = try pkg_dir.openDir(node_name, .{ .iterate = true });
             defer sub_pkg_dir.close();
 
             var sub_target_dir = try target_dir.openDir(node_name, .{});
@@ -335,7 +335,7 @@ pub const StowEngine = struct {
             };
             defer old_pkg_dir.close();
 
-            var old_sub_dir = old_pkg_dir.openDir(node_name, .{}) catch |err| {
+            var old_sub_dir = old_pkg_dir.openDir(node_name, .{ .iterate = true }) catch |err| {
                 self.debug_ctx.logException("cannot open old package subdir: {}", .{err});
                 return;
             };
@@ -346,7 +346,7 @@ pub const StowEngine = struct {
             self.tasks.clear();
         }
 
-        var sub_pkg_dir = try pkg_dir.openDir(node_name, .{});
+        var sub_pkg_dir = try pkg_dir.openDir(node_name, .{ .iterate = true });
         defer sub_pkg_dir.close();
 
         try self.stowContents(stow_dir, sub_target_dir, sub_pkg_dir, package_name, pkg_path);
@@ -358,7 +358,7 @@ pub const StowEngine = struct {
         target_dir: std.fs.Dir,
         package_name: []const u8,
     ) !void {
-        var pkg_dir = stow_dir.openDir(package_name, .{}) catch |err| switch (err) {
+        var pkg_dir = stow_dir.openDir(package_name, .{ .iterate = true }) catch |err| switch (err) {
             error.FileNotFound => return ZowError.FileNotFound,
             else => return err,
         };
@@ -436,7 +436,7 @@ pub const StowEngine = struct {
                 return;
             }
 
-            var sub_pkg_dir = try pkg_dir.openDir(node_name, .{});
+            var sub_pkg_dir = try pkg_dir.openDir(node_name, .{ .iterate = true });
             defer sub_pkg_dir.close();
 
             var sub_target_dir = try target_dir.openDir(node_name, .{});
