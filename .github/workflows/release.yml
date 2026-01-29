@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-linux
+            archive: tar.gz
+            exe_ext: ""
+          - target: aarch64-linux
+            archive: tar.gz
+            exe_ext: ""
+          - target: x86_64-macos
+            archive: tar.gz
+            exe_ext: ""
+          - target: aarch64-macos
+            archive: tar.gz
+            exe_ext: ""
+          - target: x86_64-windows
+            archive: zip
+            exe_ext: ".exe"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Zig
+        uses: goto-bus-stop/setup-zig@v2
+        with:
+          version: 0.15.2
+
+      - name: Build Artifact
+        run: zig build -Doptimize=ReleaseFast -Dtarget=${{ matrix.target }}
+
+      - name: Prepare Archive
+        run: |
+          mkdir archive
+          cp zig-out/bin/zow${{ matrix.exe_ext }} archive/
+          cp README.md archive/
+          cp LICENSE archive/
+
+      - name: Create Tarball
+        if: matrix.archive == 'tar.gz'
+        run: |
+          cd archive
+          tar -czf ../zow-${{ matrix.target }}.tar.gz *
+
+      - name: Create Zip
+        if: matrix.archive == 'zip'
+        run: |
+          cd archive
+          zip -r ../zow-${{ matrix.target }}.zip *
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zow-${{ matrix.target }}
+          path: zow-${{ matrix.target }}.${{ matrix.archive }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
+          draft: false
+          prerelease: false
