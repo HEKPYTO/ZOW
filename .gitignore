@@ -17,6 +17,7 @@ bench/results/
 .idea/
 .claude/
 *.xml
+*.txt
 
 /*.md
 !/README.md
