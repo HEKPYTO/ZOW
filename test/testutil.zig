@@ -77,8 +77,9 @@ pub const TestEnv = struct {
         const full_path = try std.fs.path.join(self.allocator, &[_][]const u8{ self.target_dir, path });
         defer self.allocator.free(full_path);
 
-        const stat = std.fs.cwd().statFile(full_path) catch return false;
-        return stat.kind == .directory;
+        var dir = std.fs.cwd().openDir(full_path, .{}) catch return false;
+        dir.close();
+        return true;
     }
 
     pub fn readLink(self: *TestEnv, path: []const u8) ![]const u8 {

@@ -43,8 +43,12 @@ pub fn readLinkAbsolute(allocator: std.mem.Allocator, abs_path: []const u8) ![]u
 }
 
 fn isTargetDirectory(dir: std.fs.Dir, target: []const u8) bool {
-    const stat = dir.statFile(target) catch return false;
-    return stat.kind == .directory;
+    var target_dir = dir.openDir(target, .{}) catch {
+        const stat = dir.statFile(target) catch return false;
+        return stat.kind == .directory;
+    };
+    target_dir.close();
+    return true;
 }
 
 pub fn createSymlink(target: []const u8, link_path: []const u8) !void {
@@ -88,9 +92,7 @@ pub fn createSymlinkDir(dir: std.fs.Dir, target: []const u8, link_name: []const 
 fn deleteSymlinkFromDir(dir: std.fs.Dir, sub_path: []const u8) !void {
     dir.deleteFile(sub_path) catch |err| switch (err) {
         error.FileNotFound => return,
-        error.AccessDenied => return ZowError.PermissionDenied,
-        error.Unexpected => return ZowError.PermissionDenied,
-        error.IsDir => {
+        error.IsDir, error.AccessDenied => {
             dir.deleteDir(sub_path) catch |dir_err| switch (dir_err) {
                 error.FileNotFound => return,
                 error.AccessDenied => return ZowError.PermissionDenied,
@@ -98,6 +100,7 @@ fn deleteSymlinkFromDir(dir: std.fs.Dir, sub_path: []const u8) !void {
                 else => return ZowError.CannotRemoveLink,
             };
         },
+        error.Unexpected => return ZowError.PermissionDenied,
         else => return ZowError.CannotRemoveLink,
     };
 }

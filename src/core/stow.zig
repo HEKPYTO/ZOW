@@ -204,7 +204,7 @@ pub const StowEngine = struct {
         const target_exists = operations.exists(target_dir, node_name);
 
         if (!target_exists) {
-            if (self.force_traverse and pkg_is_dir) {
+            if ((self.force_traverse or self.options.no_folding) and pkg_is_dir) {
                 const target_full = try std.fs.path.join(self.allocator, &[_][]const u8{ self.target_dir_path, pkg_path });
                 defer self.allocator.free(target_full);
 
