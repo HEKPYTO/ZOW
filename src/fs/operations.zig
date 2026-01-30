@@ -21,12 +21,14 @@ pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
             (builtin.os.tag == .windows and read_err == error.Unexpected);
 
         if (is_not_link) {
-            const stat = dir.statFile(sub_path) catch |stat_err| switch (stat_err) {
-                error.FileNotFound => return ZowError.FileNotFound,
-                error.AccessDenied => return ZowError.PermissionDenied,
-                error.Unexpected => return ZowError.PermissionDenied,
-                error.IsDir => return .directory,
-                else => return stat_err,
+            const stat = dir.statFile(sub_path) catch |stat_err| {
+                if (stat_err == error.IsDir) return .directory;
+                return switch (stat_err) {
+                    error.FileNotFound => ZowError.FileNotFound,
+                    error.AccessDenied => ZowError.PermissionDenied,
+                    error.Unexpected => ZowError.PermissionDenied,
+                    else => stat_err,
+                };
             };
             return switch (stat.kind) {
                 .directory => .directory,

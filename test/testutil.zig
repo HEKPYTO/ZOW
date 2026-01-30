@@ -58,12 +58,11 @@ pub const TestEnv = struct {
         defer self.allocator.free(full_path);
 
         var buf: [std.fs.max_path_bytes]u8 = undefined;
-        if (std.fs.readLinkAbsolute(full_path, &buf)) |_| {
-            return true;
-        } else |_| {
+        _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
             std.fs.accessAbsolute(full_path, .{}) catch return false;
             return true;
-        }
+        };
+        return true;
     }
 
     pub fn fileExists(self: *TestEnv, path: []const u8) !bool {
