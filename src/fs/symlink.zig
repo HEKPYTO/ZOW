@@ -19,6 +19,10 @@ pub fn readLink(allocator: std.mem.Allocator, dir: std.fs.Dir, sub_path: []const
     const target = dir.readLink(sub_path, &buf) catch |err| switch (err) {
         error.FileNotFound => return ZowError.SymlinkTargetNotFound,
         error.NotLink => return ZowError.NotASymlink,
+        error.Unexpected => {
+            if (builtin.os.tag == .windows) return ZowError.NotASymlink;
+            return ZowError.CannotReadLink;
+        },
         else => return ZowError.CannotReadLink,
     };
     return allocator.dupe(u8, target);
@@ -29,6 +33,10 @@ pub fn readLinkAbsolute(allocator: std.mem.Allocator, abs_path: []const u8) ![]u
     const target = std.fs.readLinkAbsolute(abs_path, &buf) catch |err| switch (err) {
         error.FileNotFound => return ZowError.SymlinkTargetNotFound,
         error.NotLink => return ZowError.NotASymlink,
+        error.Unexpected => {
+            if (builtin.os.tag == .windows) return ZowError.NotASymlink;
+            return ZowError.CannotReadLink;
+        },
         else => return ZowError.CannotReadLink,
     };
     return allocator.dupe(u8, target);
