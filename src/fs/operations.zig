@@ -17,7 +17,7 @@ pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
     if (dir.readLink(sub_path, &link_buf)) |_| {
         return .symlink;
     } else |read_err| {
-        const is_not_link = read_err == error.NotLink or 
+        const is_not_link = read_err == error.NotLink or
             (builtin.os.tag == .windows and read_err == error.Unexpected);
 
         if (is_not_link) {
