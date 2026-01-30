@@ -15,9 +15,7 @@ pub const FileType = enum {
 pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
     var link_buf: [std.fs.max_path_bytes]u8 = undefined;
 
-    _ = dir.readLink(sub_path, &link_buf) catch |read_err| {
-        if (read_err == error.FileNotFound) return ZowError.FileNotFound;
-        if (read_err == error.AccessDenied) return ZowError.PermissionDenied;
+    _ = dir.readLink(sub_path, &link_buf) catch {
         return getFileTypeNonSymlink(dir, sub_path);
     };
     return .symlink;
@@ -116,6 +114,7 @@ pub fn isEmpty(dir: std.fs.Dir, sub_path: []const u8) !bool {
     };
     return first == null;
 }
+
 pub fn cleanupOrphanedLinks(allocator: std.mem.Allocator, dir: std.fs.Dir, sub_path: []const u8, stow_dir: []const u8) !void {
     if (!try symlink.isSymlink(dir, sub_path)) return;
 
