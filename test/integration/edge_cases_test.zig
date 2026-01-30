@@ -241,6 +241,7 @@ test "unstow only removes owned symlinks" {
     const opts = zow.StowOptions{
         .stow_dir = env.stow_dir,
         .target_dir = env.target_dir,
+        .no_folding = true,
     };
 
     try zow.stowPackage(allocator, "pkg1", opts);
