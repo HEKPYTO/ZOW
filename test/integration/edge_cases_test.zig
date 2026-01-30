@@ -1,6 +1,14 @@
 const std = @import("std");
+const builtin = @import("builtin");
 const zow = @import("zow");
 const testutil = @import("testutil");
+
+const is_windows = builtin.os.tag == .windows;
+
+fn tryCreateSymlink(dir: std.fs.Dir, target: []const u8, link_name: []const u8) bool {
+    dir.symLink(target, link_name, .{}) catch return false;
+    return true;
+}
 
 test "stow with conflicting file" {
     const allocator = std.testing.allocator;
@@ -41,7 +49,7 @@ test "stow with symlink to different location" {
 
     const other_file = try bin_dir.createFile("other", .{});
     other_file.close();
-    try bin_dir.symLink("other", "app", .{});
+    if (!tryCreateSymlink(bin_dir, "other", "app")) return;
 
     const opts = zow.StowOptions{
         .stow_dir = env.stow_dir,

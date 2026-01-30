@@ -1,0 +1,1458 @@
+﻿2026-01-30T00:37:39.8508874Z ##[group]Run zig build test
+2026-01-30T00:37:39.8509365Z [36;1mzig build test[0m
+2026-01-30T00:37:39.8590742Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-01-30T00:37:39.8591189Z ##[endgroup]
+2026-01-30T00:37:58.3619413Z test
+2026-01-30T00:37:58.3619938Z +- run test 30/34 passed, 4 failed
+2026-01-30T00:37:58.3625518Z error: 'fs.operations.test.file type detection' failed: LINK D:\a\ZOW\ZOW\.zig-cache\tmp\TqxhVmzQc_TvaPkv\target\bin -> ..\stow\testpkg\bin
+2026-01-30T00:37:58.3627753Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:37:58.3663753Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff778c70976 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.3665104Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.3665803Z                                        ^
+2026-01-30T00:37:58.3667119Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff778c71f5c in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.3668622Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:37:58.3670026Z                        ^
+2026-01-30T00:37:58.3671039Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:28: 0x7ff778c71714 in readLinkW (test_zcu.obj)
+2026-01-30T00:37:58.3672095Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:37:58.3672758Z                            ^
+2026-01-30T00:37:58.3673552Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:30: 0x7ff778c583d9 in readLink (test_zcu.obj)
+2026-01-30T00:37:58.3674548Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:37:58.3675191Z                              ^
+2026-01-30T00:37:58.3675927Z D:\a\ZOW\ZOW\src\fs\operations.zig:17:21: 0x7ff778c58004 in getFileType (test_zcu.obj)
+2026-01-30T00:37:58.3676739Z     if (dir.readLink(sub_path, &link_buf)) |_| {
+2026-01-30T00:37:58.3677326Z                     ^
+2026-01-30T00:37:58.3678050Z D:\a\ZOW\ZOW\src\fs\operations.zig:136:38: 0x7ff778d2ea07 in test.file type detection (test_zcu.obj)
+2026-01-30T00:37:58.3678997Z     const file_type = try getFileType(test_dir.dir, "test.txt");
+2026-01-30T00:37:58.3679689Z                                      ^
+2026-01-30T00:37:58.3680568Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff778d0b004 in mainServer (test_zcu.obj)
+2026-01-30T00:37:58.3681635Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:37:58.3682202Z                             ^
+2026-01-30T00:37:58.3683062Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff778d08ab7 in main (test_zcu.obj)
+2026-01-30T00:37:58.3684265Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:37:58.3684948Z                          ^
+2026-01-30T00:37:58.3685698Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff778d0858c in WinStartup (test_zcu.obj)
+2026-01-30T00:37:58.3687179Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:37:58.3688357Z                                                     ^
+2026-01-30T00:37:58.3688936Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:37:58.3689497Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:37:58.3690734Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:2868:5: 0x7ff778c7157e in unexpectedStatus (test_zcu.obj)
+2026-01-30T00:37:58.3691814Z     return error.Unexpected;
+2026-01-30T00:37:58.3692337Z     ^
+2026-01-30T00:37:58.3693142Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:17: 0x7ff778c70983 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.3694177Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.3694724Z                 ^
+2026-01-30T00:37:58.3695448Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:951:21: 0x7ff778c720bb in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.3696399Z         else => |e| return e,
+2026-01-30T00:37:58.3700275Z                     ^
+2026-01-30T00:37:58.3701110Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:5: 0x7ff778c7174f in readLinkW (test_zcu.obj)
+2026-01-30T00:37:58.3702130Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:37:58.3703186Z     ^
+2026-01-30T00:37:58.3703932Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:9: 0x7ff778c5841f in readLink (test_zcu.obj)
+2026-01-30T00:37:58.3705916Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:37:58.3706745Z         ^
+2026-01-30T00:37:58.3707453Z D:\a\ZOW\ZOW\src\fs\operations.zig:34:17: 0x7ff778c580de in getFileType (test_zcu.obj)
+2026-01-30T00:37:58.3708843Z         else => return read_err,
+2026-01-30T00:37:58.3709392Z                 ^
+2026-01-30T00:37:58.3710152Z D:\a\ZOW\ZOW\src\fs\operations.zig:136:23: 0x7ff778d2ea2c in test.file type detection (test_zcu.obj)
+2026-01-30T00:37:58.3712014Z     const file_type = try getFileType(test_dir.dir, "test.txt");
+2026-01-30T00:37:58.3712708Z                       ^
+2026-01-30T00:37:58.3714403Z error: 'fs.operations.test.directory operations' failed: C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\testing.zig:607:14: 0x7ff778d247cf in expect (test_zcu.obj)
+2026-01-30T00:37:58.3715876Z     if (!ok) return error.TestUnexpectedResult;
+2026-01-30T00:37:58.3716481Z              ^
+2026-01-30T00:37:58.3717209Z D:\a\ZOW\ZOW\src\fs\operations.zig:157:5: 0x7ff778d2f22c in test.directory operations (test_zcu.obj)
+2026-01-30T00:37:58.3718227Z     try std.testing.expect(isDirectory(test_dir.dir, "newdir"));
+2026-01-30T00:37:58.3718876Z     ^
+2026-01-30T00:37:58.3720358Z error: 'core.tree.test.directory with non-links not foldable' failed: error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:37:58.3722319Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff778c70976 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.3723415Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.3724019Z                                        ^
+2026-01-30T00:37:58.3775754Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff778c71f5c in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.3802484Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:37:58.4010283Z                        ^
+2026-01-30T00:37:58.4015391Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:28: 0x7ff778c71714 in readLinkW (test_zcu.obj)
+2026-01-30T00:37:58.4017488Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:37:58.4070385Z                            ^
+2026-01-30T00:37:58.4402092Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:30: 0x7ff778c583d9 in readLink (test_zcu.obj)
+2026-01-30T00:37:58.4419108Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:37:58.4522650Z                              ^
+2026-01-30T00:37:58.4550416Z D:\a\ZOW\ZOW\src\fs\operations.zig:17:21: 0x7ff778c58004 in getFileType (test_zcu.obj)
+2026-01-30T00:37:58.4565170Z     if (dir.readLink(sub_path, &link_buf)) |_| {
+2026-01-30T00:37:58.4576446Z                     ^
+2026-01-30T00:37:58.4584036Z D:\a\ZOW\ZOW\src\fs\symlink.zig:10:38: 0x7ff778c585ed in isSymlink (test_zcu.obj)
+2026-01-30T00:37:58.4608810Z     const file_type = ops.getFileType(dir, sub_path) catch |err| switch (err) {
+2026-01-30T00:37:58.4635284Z                                      ^
+2026-01-30T00:37:58.4660451Z D:\a\ZOW\ZOW\src\core\tree.zig:36:51: 0x7ff778c5d1e8 in isFoldable (test_zcu.obj)
+2026-01-30T00:37:58.4682346Z         const is_link = try symlink_util.isSymlink(target_dir, entry.name);
+2026-01-30T00:37:58.4704833Z                                                   ^
+2026-01-30T00:37:58.4721754Z D:\a\ZOW\ZOW\src\core\tree.zig:143:32: 0x7ff778d2f956 in test.directory with non-links not foldable (test_zcu.obj)
+2026-01-30T00:37:58.4740642Z     var result = try isFoldable(allocator, test_dir.dir, "dir", stow_path);
+2026-01-30T00:37:58.4789616Z                                ^
+2026-01-30T00:37:58.4809705Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff778d0b004 in mainServer (test_zcu.obj)
+2026-01-30T00:37:58.4841103Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:37:58.4859919Z                             ^
+2026-01-30T00:37:58.4898479Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff778d08ab7 in main (test_zcu.obj)
+2026-01-30T00:37:58.4968505Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:37:58.4990261Z                          ^
+2026-01-30T00:37:58.5022598Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff778d0858c in WinStartup (test_zcu.obj)
+2026-01-30T00:37:58.5053582Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:37:58.5055669Z                                                     ^
+2026-01-30T00:37:58.5056371Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:37:58.5064893Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:37:58.5066049Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:2868:5: 0x7ff778c7157e in unexpectedStatus (test_zcu.obj)
+2026-01-30T00:37:58.5067154Z     return error.Unexpected;
+2026-01-30T00:37:58.5067662Z     ^
+2026-01-30T00:37:58.5068533Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:17: 0x7ff778c70983 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.5069976Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.5070556Z                 ^
+2026-01-30T00:37:58.5071369Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:951:21: 0x7ff778c720bb in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.5072289Z         else => |e| return e,
+2026-01-30T00:37:58.5072768Z                     ^
+2026-01-30T00:37:58.5073545Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:5: 0x7ff778c7174f in readLinkW (test_zcu.obj)
+2026-01-30T00:37:58.5074588Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:37:58.5075213Z     ^
+2026-01-30T00:37:58.5075952Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:9: 0x7ff778c5841f in readLink (test_zcu.obj)
+2026-01-30T00:37:58.5076907Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:37:58.5077485Z         ^
+2026-01-30T00:37:58.5078105Z D:\a\ZOW\ZOW\src\fs\operations.zig:34:17: 0x7ff778c580de in getFileType (test_zcu.obj)
+2026-01-30T00:37:58.5078872Z         else => return read_err,
+2026-01-30T00:37:58.5079356Z                 ^
+2026-01-30T00:37:58.5079970Z D:\a\ZOW\ZOW\src\fs\symlink.zig:12:17: 0x7ff778c58674 in isSymlink (test_zcu.obj)
+2026-01-30T00:37:58.5080681Z         else => return err,
+2026-01-30T00:37:58.5081145Z                 ^
+2026-01-30T00:37:58.5081749Z D:\a\ZOW\ZOW\src\core\tree.zig:36:25: 0x7ff778c5d278 in isFoldable (test_zcu.obj)
+2026-01-30T00:37:58.5082599Z         const is_link = try symlink_util.isSymlink(target_dir, entry.name);
+2026-01-30T00:37:58.5084549Z                         ^
+2026-01-30T00:37:58.5085382Z D:\a\ZOW\ZOW\src\core\tree.zig:143:18: 0x7ff778d2f999 in test.directory with non-links not foldable (test_zcu.obj)
+2026-01-30T00:37:58.5086419Z     var result = try isFoldable(allocator, test_dir.dir, "dir", stow_path);
+2026-01-30T00:37:58.5087149Z                  ^
+2026-01-30T00:37:58.5088452Z error: 'core.tree.test.directory with links to same parent is foldable' failed: C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\testing.zig:607:14: 0x7ff778d247cf in expect (test_zcu.obj)
+2026-01-30T00:37:58.5090221Z     if (!ok) return error.TestUnexpectedResult;
+2026-01-30T00:37:58.5090799Z              ^
+2026-01-30T00:37:58.5091676Z D:\a\ZOW\ZOW\src\core\tree.zig:208:9: 0x7ff778d306a5 in test.directory with links to same parent is foldable (test_zcu.obj)
+2026-01-30T00:37:58.5092935Z         try std.testing.expect(std.mem.endsWith(u8, t, "stow/pkg/bin"));
+2026-01-30T00:37:58.5093862Z         ^
+2026-01-30T00:37:58.5094701Z error: while executing test 'ignore.builtin.test.builtin ignore patterns', the following test command failed:
+2026-01-30T00:37:58.5096122Z ".\\.zig-cache\\o\\2a72460c066b680aabc96d128ac3c69e\\test.exe" "--cache-dir=.\\.zig-cache" --seed=0xed4ab74d --listen=-
+2026-01-30T00:37:58.5097036Z test
+2026-01-30T00:37:58.5097444Z +- run test 3/5 passed, 2 failed
+2026-01-30T00:37:58.5098240Z error: 'stow_test.test.stow with tree folding' failed: error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:37:58.5099512Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff65a7221a6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.5100522Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.5101108Z                                        ^
+2026-01-30T00:37:58.5102038Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff65a72338c in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.5103379Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:37:58.5104407Z                        ^
+2026-01-30T00:37:58.5105237Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff65a725258 in readlinkW (test_zcu.obj)
+2026-01-30T00:37:58.5106230Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:37:58.5106892Z                            ^
+2026-01-30T00:37:58.5107724Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff65a711835 in readlink (test_zcu.obj)
+2026-01-30T00:37:58.5108697Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:37:58.5109304Z                         ^
+2026-01-30T00:37:58.5110430Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff65a71166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:37:58.5111465Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:37:58.5112048Z                          ^
+2026-01-30T00:37:58.5112718Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff65a711a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5113842Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:37:58.5114448Z                                    ^
+2026-01-30T00:37:58.5115178Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff65a711ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5115970Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:37:58.5116584Z                                         ^
+2026-01-30T00:37:58.5117494Z D:\a\ZOW\ZOW\test\integration\stow_test.zig:21:37: 0x7ff65a711f85 in test.stow single package with single file (test_zcu.obj)
+2026-01-30T00:37:58.5118546Z     try testutil.expectSymlinkExists(&env, "bin/app");
+2026-01-30T00:37:58.5119081Z                                     ^
+2026-01-30T00:37:58.5119989Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff65a7bcb34 in mainServer (test_zcu.obj)
+2026-01-30T00:37:58.5121024Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:37:58.5121881Z                             ^
+2026-01-30T00:37:58.5122730Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff65a7ba5e7 in main (test_zcu.obj)
+2026-01-30T00:37:58.5123831Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:37:58.5124503Z                          ^
+2026-01-30T00:37:58.5125332Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff65a7ba0bc in WinStartup (test_zcu.obj)
+2026-01-30T00:37:58.5126371Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:37:58.5127059Z                                                     ^
+2026-01-30T00:37:58.5127659Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:37:58.5128241Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:37:58.5128891Z LINK D:\a\ZOW\ZOW\.zig-cache\tmp\kUC35AnHA1Go_Z61\target\lib
+2026-01-30T00:37:58.5129807Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:37:58.5131177Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff65a7221a6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.5132123Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.5132664Z                                        ^
+2026-01-30T00:37:58.5133579Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff65a72338c in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.5134891Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:37:58.5135721Z                        ^
+2026-01-30T00:37:58.5136582Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff65a725258 in readlinkW (test_zcu.obj)
+2026-01-30T00:37:58.5137683Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:37:58.5138348Z                            ^
+2026-01-30T00:37:58.5139189Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff65a711835 in readlink (test_zcu.obj)
+2026-01-30T00:37:58.5140163Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:37:58.5140758Z                         ^
+2026-01-30T00:37:58.5141488Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff65a71166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:37:58.5142457Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:37:58.5143118Z                          ^
+2026-01-30T00:37:58.5143799Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff65a711a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5144669Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:37:58.5145340Z                                    ^
+2026-01-30T00:37:58.5146054Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff65a711ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5146868Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:37:58.5147422Z                                         ^
+2026-01-30T00:37:58.5148395Z D:\a\ZOW\ZOW\test\integration\stow_test.zig:43:37: 0x7ff65a7a684b in test.stow package with multiple files (test_zcu.obj)
+2026-01-30T00:37:58.5149487Z     try testutil.expectSymlinkExists(&env, "bin/app1");
+2026-01-30T00:37:58.5150141Z                                     ^
+2026-01-30T00:37:58.5151512Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff65a7bcb34 in mainServer (test_zcu.obj)
+2026-01-30T00:37:58.5152601Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:37:58.5153214Z                             ^
+2026-01-30T00:37:58.5154112Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff65a7ba5e7 in main (test_zcu.obj)
+2026-01-30T00:37:58.5155256Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:37:58.5155937Z                          ^
+2026-01-30T00:37:58.5156797Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff65a7ba0bc in WinStartup (test_zcu.obj)
+2026-01-30T00:37:58.5158163Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:37:58.5158842Z                                                     ^
+2026-01-30T00:37:58.5159459Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:37:58.5160055Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:37:58.5160642Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:37:58.5161643Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff65a7221a6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.5162661Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.5163237Z                                        ^
+2026-01-30T00:37:58.5164162Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff65a72338c in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.5165498Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:37:58.5167659Z                        ^
+2026-01-30T00:37:58.5168508Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff65a725258 in readlinkW (test_zcu.obj)
+2026-01-30T00:37:58.5169560Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:37:58.5170169Z                            ^
+2026-01-30T00:37:58.5171392Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff65a711835 in readlink (test_zcu.obj)
+2026-01-30T00:37:58.5172415Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:37:58.5173017Z                         ^
+2026-01-30T00:37:58.5173854Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff65a71166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:37:58.5174772Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:37:58.5175326Z                          ^
+2026-01-30T00:37:58.5175959Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff65a711a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5177135Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:37:58.5177730Z                                    ^
+2026-01-30T00:37:58.5178495Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff65a711ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5179335Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:37:58.5179901Z                                         ^
+2026-01-30T00:37:58.5180791Z D:\a\ZOW\ZOW\test\integration\stow_test.zig:44:37: 0x7ff65a7a6892 in test.stow package with multiple files (test_zcu.obj)
+2026-01-30T00:37:58.5181838Z     try testutil.expectSymlinkExists(&env, "bin/app2");
+2026-01-30T00:37:58.5182482Z                                     ^
+2026-01-30T00:37:58.5183383Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff65a7bcb34 in mainServer (test_zcu.obj)
+2026-01-30T00:37:58.5184432Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:37:58.5185022Z                             ^
+2026-01-30T00:37:58.5185912Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff65a7ba5e7 in main (test_zcu.obj)
+2026-01-30T00:37:58.5187011Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:37:58.5187706Z                          ^
+2026-01-30T00:37:58.5188578Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff65a7ba0bc in WinStartup (test_zcu.obj)
+2026-01-30T00:37:58.5189650Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:37:58.5190317Z                                                     ^
+2026-01-30T00:37:58.5190914Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:37:58.5191831Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:37:58.5192458Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:37:58.5193397Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff65a7221a6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.5194379Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.5195224Z                                        ^
+2026-01-30T00:37:58.5196035Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff65a72338c in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.5197317Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:37:58.5198223Z                        ^
+2026-01-30T00:37:58.5199589Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff65a725258 in readlinkW (test_zcu.obj)
+2026-01-30T00:37:58.5200669Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:37:58.5201338Z                            ^
+2026-01-30T00:37:58.5202179Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff65a711835 in readlink (test_zcu.obj)
+2026-01-30T00:37:58.5203163Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:37:58.5204123Z                         ^
+2026-01-30T00:37:58.5204942Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff65a71166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:37:58.5205907Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:37:58.5206472Z                          ^
+2026-01-30T00:37:58.5207155Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff65a711a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5207987Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:37:58.5208592Z                                    ^
+2026-01-30T00:37:58.5209304Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff65a711ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5210190Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:37:58.5210762Z                                         ^
+2026-01-30T00:37:58.5212117Z D:\a\ZOW\ZOW\test\integration\stow_test.zig:45:37: 0x7ff65a7a68d9 in test.stow package with multiple files (test_zcu.obj)
+2026-01-30T00:37:58.5213315Z     try testutil.expectSymlinkExists(&env, "lib/libfoo.so");
+2026-01-30T00:37:58.5213972Z                                     ^
+2026-01-30T00:37:58.5214943Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff65a7bcb34 in mainServer (test_zcu.obj)
+2026-01-30T00:37:58.5215991Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:37:58.5216555Z                             ^
+2026-01-30T00:37:58.5217454Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff65a7ba5e7 in main (test_zcu.obj)
+2026-01-30T00:37:58.5218588Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:37:58.5219285Z                          ^
+2026-01-30T00:37:58.5220132Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff65a7ba0bc in WinStartup (test_zcu.obj)
+2026-01-30T00:37:58.5221183Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:37:58.5221869Z                                                     ^
+2026-01-30T00:37:58.5222464Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:37:58.5223027Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:37:58.5223699Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:37:58.5224617Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff65a7221a6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.5225589Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.5226134Z                                        ^
+2026-01-30T00:37:58.5226994Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff65a72338c in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.5228310Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:37:58.5234138Z                        ^
+2026-01-30T00:37:58.5235018Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff65a725258 in readlinkW (test_zcu.obj)
+2026-01-30T00:37:58.5237191Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:37:58.5237856Z                            ^
+2026-01-30T00:37:58.5238645Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff65a711835 in readlink (test_zcu.obj)
+2026-01-30T00:37:58.5239561Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:37:58.5240161Z                         ^
+2026-01-30T00:37:58.5240939Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff65a71166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:37:58.5241905Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:37:58.5242442Z                          ^
+2026-01-30T00:37:58.5243115Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff65a711a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5243991Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:37:58.5244588Z                                    ^
+2026-01-30T00:37:58.5245605Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff65a711ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5246466Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:37:58.5247043Z                                         ^
+2026-01-30T00:37:58.5247866Z D:\a\ZOW\ZOW\test\integration\stow_test.zig:66:37: 0x7ff65a7a6a95 in test.stow with tree folding (test_zcu.obj)
+2026-01-30T00:37:58.5248853Z     try testutil.expectSymlinkExists(&env, "share/doc");
+2026-01-30T00:37:58.5249497Z                                     ^
+2026-01-30T00:37:58.5250421Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff65a7bcb34 in mainServer (test_zcu.obj)
+2026-01-30T00:37:58.5251456Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:37:58.5252452Z                             ^
+2026-01-30T00:37:58.5253320Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff65a7ba5e7 in main (test_zcu.obj)
+2026-01-30T00:37:58.5254414Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:37:58.5255135Z                          ^
+2026-01-30T00:37:58.5256002Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff65a7ba0bc in WinStartup (test_zcu.obj)
+2026-01-30T00:37:58.5310074Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:37:58.5329921Z                                                     ^
+2026-01-30T00:37:58.5376221Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:37:58.5513644Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:37:58.5516481Z Expected symlink to exist: share/doc
+2026-01-30T00:37:58.5517615Z D:\a\ZOW\ZOW\test\testutil.zig:99:9: 0x7ff65a711d09 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:37:58.5566061Z         return error.TestExpectedEqual;
+2026-01-30T00:37:58.6090950Z         ^
+2026-01-30T00:37:58.6616283Z D:\a\ZOW\ZOW\test\integration\stow_test.zig:66:5: 0x7ff65a7a6ab5 in test.stow with tree folding (test_zcu.obj)
+2026-01-30T00:37:58.6808231Z     try testutil.expectSymlinkExists(&env, "share/doc");
+2026-01-30T00:37:58.6992369Z     ^
+2026-01-30T00:37:58.7144818Z error: 'stow_test.test.stow with no-folding option' failed: LINK D:\a\ZOW\ZOW\.zig-cache\tmp\j260vV7e5OPEtrQZ\target\bin -> ..\stow\pkg1\bin
+2026-01-30T00:37:58.7323525Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:37:58.7481506Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff65a7221a6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:58.7641300Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:58.7820418Z                                        ^
+2026-01-30T00:37:58.7965455Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff65a72338c in ReadLink (test_zcu.obj)
+2026-01-30T00:37:58.8139833Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:37:58.8283900Z                        ^
+2026-01-30T00:37:58.8461533Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff65a725258 in readlinkW (test_zcu.obj)
+2026-01-30T00:37:58.8610413Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:37:58.8795430Z                            ^
+2026-01-30T00:37:58.8944735Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff65a711835 in readlink (test_zcu.obj)
+2026-01-30T00:37:58.9144641Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:37:58.9303785Z                         ^
+2026-01-30T00:37:58.9463695Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff65a71166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:37:58.9622883Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:37:58.9802794Z                          ^
+2026-01-30T00:37:59.0103314Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff65a711a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:37:59.0199440Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:37:59.0498617Z                                    ^
+2026-01-30T00:37:59.0626882Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff65a711ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:37:59.0900030Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:37:59.1012394Z                                         ^
+2026-01-30T00:37:59.1336947Z D:\a\ZOW\ZOW\test\integration\stow_test.zig:108:37: 0x7ff65a7a70b1 in test.stow with no-folding option (test_zcu.obj)
+2026-01-30T00:37:59.1405326Z     try testutil.expectSymlinkExists(&env, "share/doc/file1.txt");
+2026-01-30T00:37:59.1720413Z                                     ^
+2026-01-30T00:37:59.1757803Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff65a7bcb34 in mainServer (test_zcu.obj)
+2026-01-30T00:37:59.2053124Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:37:59.2090840Z                             ^
+2026-01-30T00:37:59.2392954Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff65a7ba5e7 in main (test_zcu.obj)
+2026-01-30T00:37:59.2425156Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:37:59.2726755Z                          ^
+2026-01-30T00:37:59.2759547Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff65a7ba0bc in WinStartup (test_zcu.obj)
+2026-01-30T00:37:59.3011361Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:37:59.3058522Z                                                     ^
+2026-01-30T00:37:59.3078100Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:37:59.3376813Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:37:59.3417126Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:37:59.3695492Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff65a7221a6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:37:59.3740281Z         else => return unexpectedStatus(rc),
+2026-01-30T00:37:59.4028490Z                                        ^
+2026-01-30T00:37:59.4074279Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff65a72338c in ReadLink (test_zcu.obj)
+2026-01-30T00:37:59.4367001Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:37:59.4404393Z                        ^
+2026-01-30T00:37:59.4705519Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff65a725258 in readlinkW (test_zcu.obj)
+2026-01-30T00:37:59.4722818Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:37:59.5029653Z                            ^
+2026-01-30T00:37:59.5042286Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff65a711835 in readlink (test_zcu.obj)
+2026-01-30T00:37:59.5347471Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:37:59.5380914Z                         ^
+2026-01-30T00:37:59.5694473Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff65a71166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:37:59.5712278Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:37:59.6029681Z                          ^
+2026-01-30T00:37:59.6052499Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff65a711a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:37:59.6368093Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:37:59.6384206Z                                    ^
+2026-01-30T00:37:59.6703326Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff65a711ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:37:59.6763978Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:37:59.7042450Z                                         ^
+2026-01-30T00:37:59.7099879Z D:\a\ZOW\ZOW\test\integration\stow_test.zig:109:37: 0x7ff65a7a70f8 in test.stow with no-folding option (test_zcu.obj)
+2026-01-30T00:37:59.7367041Z     try testutil.expectSymlinkExists(&env, "share/doc/file2.txt");
+2026-01-30T00:37:59.7434810Z                                     ^
+2026-01-30T00:37:59.7693596Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff65a7bcb34 in mainServer (test_zcu.obj)
+2026-01-30T00:37:59.7772486Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:37:59.8029980Z                             ^
+2026-01-30T00:37:59.8089076Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff65a7ba5e7 in main (test_zcu.obj)
+2026-01-30T00:37:59.8349449Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:37:59.8407835Z                          ^
+2026-01-30T00:37:59.8674048Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff65a7ba0bc in WinStartup (test_zcu.obj)
+2026-01-30T00:37:59.8734631Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:37:59.8993112Z                                                     ^
+2026-01-30T00:37:59.9061295Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:37:59.9313368Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:37:59.9379004Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\testing.zig:607:14: 0x7ff65a7a6b0f in expect (test_zcu.obj)
+2026-01-30T00:37:59.9634049Z     if (!ok) return error.TestUnexpectedResult;
+2026-01-30T00:37:59.9714832Z              ^
+2026-01-30T00:37:59.9953377Z D:\a\ZOW\ZOW\test\integration\stow_test.zig:112:5: 0x7ff65a7a71bb in test.stow with no-folding option (test_zcu.obj)
+2026-01-30T00:38:00.0143896Z     try std.testing.expect(is_dir);
+2026-01-30T00:38:00.0373015Z     ^
+2026-01-30T00:38:00.0512962Z error: while executing test 'stow_test.test.stow with no-folding option', the following test command failed:
+2026-01-30T00:38:00.0699377Z ".\\.zig-cache\\o\\5763414a8d3767475141a4fb6f0d0e00\\test.exe" "--cache-dir=.\\.zig-cache" --seed=0xed4ab74d --listen=-
+2026-01-30T00:38:02.2622886Z test
+2026-01-30T00:38:02.2623605Z +- run test 6/8 passed, 2 failed
+2026-01-30T00:38:02.2626819Z LINK D:\a\ZOW\ZOW\.zig-cache\tmp\d4RYykPeGA61j3kd\target\lib
+2026-01-30T00:38:02.2627641Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:02.2628616Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff7937b2486 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:02.2629642Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:02.2630189Z                                        ^
+2026-01-30T00:38:02.2630991Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff7937b366c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:02.2632292Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:02.2633224Z                        ^
+2026-01-30T00:38:02.2634062Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff7937b5538 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:02.2635083Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:02.2636182Z                            ^
+2026-01-30T00:38:02.2636990Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff7937a1ab5 in readlink (test_zcu.obj)
+2026-01-30T00:38:02.2637939Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:02.2638548Z                         ^
+2026-01-30T00:38:02.2639383Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff7937a18ee in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:02.2640311Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:02.2640851Z                          ^
+2026-01-30T00:38:02.2641883Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff7937a1cbd in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2642831Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:02.2643458Z                                    ^
+2026-01-30T00:38:02.2644159Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff793836a01 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2645322Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:02.2645887Z                                         ^
+2026-01-30T00:38:02.2646868Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:168:37: 0x7ff79383830b in test.stow with files at different levels (test_zcu.obj)
+2026-01-30T00:38:02.2647961Z     try testutil.expectSymlinkExists(&env, "bin/app");
+2026-01-30T00:38:02.2648578Z                                     ^
+2026-01-30T00:38:02.2649517Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff79384dd24 in mainServer (test_zcu.obj)
+2026-01-30T00:38:02.2650542Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:02.2651113Z                             ^
+2026-01-30T00:38:02.2652042Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff79384b7d7 in main (test_zcu.obj)
+2026-01-30T00:38:02.2653230Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:02.2654033Z                          ^
+2026-01-30T00:38:02.2654795Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff79384b2ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:02.2655807Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:02.2656492Z                                                     ^
+2026-01-30T00:38:02.2657071Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:02.2657648Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:02.2658205Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:02.2659134Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff7937b2486 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:02.2660121Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:02.2660682Z                                        ^
+2026-01-30T00:38:02.2661570Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff7937b366c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:02.2663250Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:02.2664198Z                        ^
+2026-01-30T00:38:02.2664975Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff7937b5538 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:02.2665959Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:02.2666607Z                            ^
+2026-01-30T00:38:02.2667397Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff7937a1ab5 in readlink (test_zcu.obj)
+2026-01-30T00:38:02.2668381Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:02.2668964Z                         ^
+2026-01-30T00:38:02.2669779Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff7937a18ee in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:02.2670742Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:02.2671343Z                          ^
+2026-01-30T00:38:02.2672354Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff7937a1cbd in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2673197Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:02.2673987Z                                    ^
+2026-01-30T00:38:02.2674743Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff793836a01 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2675571Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:02.2676159Z                                         ^
+2026-01-30T00:38:02.2677129Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:169:37: 0x7ff793838352 in test.stow with files at different levels (test_zcu.obj)
+2026-01-30T00:38:02.2678463Z     try testutil.expectSymlinkExists(&env, "bin/subdir/tool");
+2026-01-30T00:38:02.2679177Z                                     ^
+2026-01-30T00:38:02.2680100Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff79384dd24 in mainServer (test_zcu.obj)
+2026-01-30T00:38:02.2681414Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:02.2682393Z                             ^
+2026-01-30T00:38:02.2683302Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff79384b7d7 in main (test_zcu.obj)
+2026-01-30T00:38:02.2684449Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:02.2685142Z                          ^
+2026-01-30T00:38:02.2686009Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff79384b2ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:02.2687042Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:02.2687703Z                                                     ^
+2026-01-30T00:38:02.2688271Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:02.2688822Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:02.2689409Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:02.2690371Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff7937b2486 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:02.2691369Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:02.2691936Z                                        ^
+2026-01-30T00:38:02.2692805Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff7937b366c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:02.2694117Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:02.2695059Z                        ^
+2026-01-30T00:38:02.2695884Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff7937b5538 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:02.2696916Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:02.2697601Z                            ^
+2026-01-30T00:38:02.2698423Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff7937a1ab5 in readlink (test_zcu.obj)
+2026-01-30T00:38:02.2699382Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:02.2700044Z                         ^
+2026-01-30T00:38:02.2700909Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff7937a18ee in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:02.2701833Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:02.2702727Z                          ^
+2026-01-30T00:38:02.2703415Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff7937a1cbd in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2704251Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:02.2704842Z                                    ^
+2026-01-30T00:38:02.2705549Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff793836a01 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2706370Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:02.2706946Z                                         ^
+2026-01-30T00:38:02.2707938Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:170:37: 0x7ff793838399 in test.stow with files at different levels (test_zcu.obj)
+2026-01-30T00:38:02.2709382Z     try testutil.expectSymlinkExists(&env, "lib/libfoo.so");
+2026-01-30T00:38:02.2710024Z                                     ^
+2026-01-30T00:38:02.2710919Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff79384dd24 in mainServer (test_zcu.obj)
+2026-01-30T00:38:02.2711926Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:02.2712494Z                             ^
+2026-01-30T00:38:02.2713320Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff79384b7d7 in main (test_zcu.obj)
+2026-01-30T00:38:02.2714407Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:02.2715093Z                          ^
+2026-01-30T00:38:02.2715928Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff79384b2ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:02.2717248Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:02.2717877Z                                                     ^
+2026-01-30T00:38:02.2718462Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:02.2719021Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:02.2719974Z error: 'path_edge_cases_test.test.restow preserves other packages' failed: error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:02.2721363Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff7937b2486 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:02.2722370Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:02.2723309Z                                        ^
+2026-01-30T00:38:02.2724180Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff7937b366c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:02.2725468Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:02.2726365Z                        ^
+2026-01-30T00:38:02.2727265Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff7937b5538 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:02.2728286Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:02.2728950Z                            ^
+2026-01-30T00:38:02.2729810Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff7937a1ab5 in readlink (test_zcu.obj)
+2026-01-30T00:38:02.2730765Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:02.2731355Z                         ^
+2026-01-30T00:38:02.2732154Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff7937a18ee in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:02.2733085Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:02.2733656Z                          ^
+2026-01-30T00:38:02.2734348Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff7937a1cbd in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2735222Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:02.2735826Z                                    ^
+2026-01-30T00:38:02.2736587Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff793836a01 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2737434Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:02.2737989Z                                         ^
+2026-01-30T00:38:02.2738952Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:37:37: 0x7ff793836ce5 in test.stow with multiple directory levels (test_zcu.obj)
+2026-01-30T00:38:02.2740043Z     try testutil.expectSymlinkExists(&env, "a/b/c/d/e/file.txt");
+2026-01-30T00:38:02.2740757Z                                     ^
+2026-01-30T00:38:02.2741676Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff79384dd24 in mainServer (test_zcu.obj)
+2026-01-30T00:38:02.2743014Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:02.2743738Z                             ^
+2026-01-30T00:38:02.2744594Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff79384b7d7 in main (test_zcu.obj)
+2026-01-30T00:38:02.2745682Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:02.2746357Z                          ^
+2026-01-30T00:38:02.2747146Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff79384b2ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:02.2748148Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:02.2748834Z                                                     ^
+2026-01-30T00:38:02.2749416Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:02.2749983Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:02.2750519Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:02.2751750Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff7937b2486 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:02.2752829Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:02.2753353Z                                        ^
+2026-01-30T00:38:02.2754300Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff7937b366c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:02.2755584Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:02.2756495Z                        ^
+2026-01-30T00:38:02.2757252Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff7937b5538 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:02.2758282Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:02.2758936Z                            ^
+2026-01-30T00:38:02.2759742Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff7937a1ab5 in readlink (test_zcu.obj)
+2026-01-30T00:38:02.2762615Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:02.2763227Z                         ^
+2026-01-30T00:38:02.2764086Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff7937a18ee in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:02.2765047Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:02.2765590Z                          ^
+2026-01-30T00:38:02.2766256Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff7937a1cbd in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2767088Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:02.2767710Z                                    ^
+2026-01-30T00:38:02.2768443Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff793836a01 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2769268Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:02.2769855Z                                         ^
+2026-01-30T00:38:02.2770891Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:53:37: 0x7ff793836f9b in test.stow with same package name in different stow dirs (test_zcu.obj)
+2026-01-30T00:38:02.2772136Z     try testutil.expectSymlinkExists(&env, "bin/app");
+2026-01-30T00:38:02.2772748Z                                     ^
+2026-01-30T00:38:02.2773626Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff79384dd24 in mainServer (test_zcu.obj)
+2026-01-30T00:38:02.2774665Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:02.2775256Z                             ^
+2026-01-30T00:38:02.2776115Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff79384b7d7 in main (test_zcu.obj)
+2026-01-30T00:38:02.2777242Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:02.2778011Z                          ^
+2026-01-30T00:38:02.2778916Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff79384b2ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:02.2779994Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:02.2781365Z                                                     ^
+2026-01-30T00:38:02.2781958Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:02.2782617Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:02.2783184Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:02.2784149Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff7937b2486 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:02.2785137Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:02.2785693Z                                        ^
+2026-01-30T00:38:02.2786568Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff7937b366c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:02.2787853Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:02.2789067Z                        ^
+2026-01-30T00:38:02.2789885Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff7937b5538 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:02.2790941Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:02.2791578Z                            ^
+2026-01-30T00:38:02.2792363Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff7937a1ab5 in readlink (test_zcu.obj)
+2026-01-30T00:38:02.2793278Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:02.2793870Z                         ^
+2026-01-30T00:38:02.2794648Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff7937a18ee in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:02.2795590Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:02.2796102Z                          ^
+2026-01-30T00:38:02.2796756Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff7937a1cbd in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2797598Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:02.2798203Z                                    ^
+2026-01-30T00:38:02.2798959Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff793836a01 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2799776Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:02.2800334Z                                         ^
+2026-01-30T00:38:02.2801727Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:58:37: 0x7ff793837088 in test.stow with same package name in different stow dirs (test_zcu.obj)
+2026-01-30T00:38:02.2802967Z     try testutil.expectSymlinkExists(&env, "bin/app");
+2026-01-30T00:38:02.2803595Z                                     ^
+2026-01-30T00:38:02.2804498Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff79384dd24 in mainServer (test_zcu.obj)
+2026-01-30T00:38:02.2805508Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:02.2806078Z                             ^
+2026-01-30T00:38:02.2806988Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff79384b7d7 in main (test_zcu.obj)
+2026-01-30T00:38:02.2808069Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:02.2808770Z                          ^
+2026-01-30T00:38:02.2809564Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff79384b2ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:02.2810578Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:02.2811237Z                                                     ^
+2026-01-30T00:38:02.2811804Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:02.2812370Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:02.2813043Z LINK D:\a\ZOW\ZOW\.zig-cache\tmp\ma3TAId1ECKJOWfD\target\.config
+2026-01-30T00:38:02.2813755Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:02.2814700Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff7937b2486 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:02.2817235Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:02.2817807Z                                        ^
+2026-01-30T00:38:02.2818621Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff7937b366c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:02.2819890Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:02.2820809Z                        ^
+2026-01-30T00:38:02.2821962Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff7937b5538 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:02.2823005Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:02.2823660Z                            ^
+2026-01-30T00:38:02.2824464Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff7937a1ab5 in readlink (test_zcu.obj)
+2026-01-30T00:38:02.2825736Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:02.2826351Z                         ^
+2026-01-30T00:38:02.2827204Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff7937a18ee in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:02.2828190Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:02.2828745Z                          ^
+2026-01-30T00:38:02.2829440Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff7937a1cbd in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2830294Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:02.2830918Z                                    ^
+2026-01-30T00:38:02.2831663Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff793836a01 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:02.2832498Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:02.2833072Z                                         ^
+2026-01-30T00:38:02.2834028Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:77:37: 0x7ff79383724b in test.stow with dotfiles (test_zcu.obj)
+2026-01-30T00:38:02.2888520Z     try testutil.expectSymlinkExists(&env, ".config/app/config.txt");
+2026-01-30T00:38:02.2908169Z                                     ^
+2026-01-30T00:38:02.2911552Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff79384dd24 in mainServer (test_zcu.obj)
+2026-01-30T00:38:02.2912977Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:02.3062554Z                             ^
+2026-01-30T00:38:02.3066348Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff79384b7d7 in main (test_zcu.obj)
+2026-01-30T00:38:02.3115813Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:02.3211757Z                          ^
+2026-01-30T00:38:02.3585173Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff79384b2ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:02.3700178Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:02.3913164Z                                                     ^
+2026-01-30T00:38:02.3956146Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:02.4491993Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:02.4569987Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:02.4834616Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff7937b2486 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:02.4888648Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:02.5167064Z                                        ^
+2026-01-30T00:38:02.5226006Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff7937b366c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:02.5499055Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:02.5546750Z                        ^
+2026-01-30T00:38:02.5833223Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:28: 0x7ff7937b2e24 in readLinkW (test_zcu.obj)
+2026-01-30T00:38:02.5881544Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:38:02.6154827Z                            ^
+2026-01-30T00:38:02.6207977Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:30: 0x7ff79379a8b9 in readLink (test_zcu.obj)
+2026-01-30T00:38:02.6483690Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:38:02.6544358Z                              ^
+2026-01-30T00:38:02.6822908Z D:\a\ZOW\ZOW\src\fs\operations.zig:17:21: 0x7ff79379a4e4 in getFileType (test_zcu.obj)
+2026-01-30T00:38:02.6881338Z     if (dir.readLink(sub_path, &link_buf)) |_| {
+2026-01-30T00:38:02.7141344Z                     ^
+2026-01-30T00:38:02.7275248Z D:\a\ZOW\ZOW\src\core\stow.zig:415:55: 0x7ff7937ad59a in unstowNode (test_zcu.obj)
+2026-01-30T00:38:02.7538896Z         const target_type = try operations.getFileType(target_dir, node_name);
+2026-01-30T00:38:02.7628342Z                                                       ^
+2026-01-30T00:38:02.7877590Z D:\a\ZOW\ZOW\src\core\stow.zig:389:32: 0x7ff793796acb in unstowContents (test_zcu.obj)
+2026-01-30T00:38:02.7963779Z             try self.unstowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+2026-01-30T00:38:02.8211411Z                                ^
+2026-01-30T00:38:02.8300248Z D:\a\ZOW\ZOW\src\core\stow.zig:368:32: 0x7ff7937967cb in unstowPackage (test_zcu.obj)
+2026-01-30T00:38:02.8550618Z         try self.unstowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+2026-01-30T00:38:02.8646635Z                                ^
+2026-01-30T00:38:02.8887144Z D:\a\ZOW\ZOW\src\core\stow.zig:131:39: 0x7ff79379a0b8 in processPackage (test_zcu.obj)
+2026-01-30T00:38:02.8986103Z                 try self.unstowPackage(stow_dir, target_dir, pkg_action.name);
+2026-01-30T00:38:02.9319814Z                                       ^
+2026-01-30T00:38:02.9679428Z D:\a\ZOW\ZOW\src\core\stow.zig:94:36: 0x7ff7937a0b96 in execute (test_zcu.obj)
+2026-01-30T00:38:03.0012030Z             try self.processPackage(stow_dir, target_dir, pkg_action);
+2026-01-30T00:38:03.0219432Z                                    ^
+2026-01-30T00:38:03.0371742Z D:\a\ZOW\ZOW\src\root.zig:74:23: 0x7ff7938374ec in restowPackage (test_zcu.obj)
+2026-01-30T00:38:03.0592265Z     try engine.execute();
+2026-01-30T00:38:03.0728028Z                       ^
+2026-01-30T00:38:03.0930135Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:97:26: 0x7ff793837797 in test.restow preserves other packages (test_zcu.obj)
+2026-01-30T00:38:03.1058449Z     try zow.restowPackage(allocator, "pkg1", opts);
+2026-01-30T00:38:03.1266667Z                          ^
+2026-01-30T00:38:03.1467643Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff79384dd24 in mainServer (test_zcu.obj)
+2026-01-30T00:38:03.1664040Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:03.1785601Z                             ^
+2026-01-30T00:38:03.1983520Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff79384b7d7 in main (test_zcu.obj)
+2026-01-30T00:38:03.2112770Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:03.2320828Z                          ^
+2026-01-30T00:38:03.2435024Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff79384b2ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:03.2654853Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:03.2757408Z                                                     ^
+2026-01-30T00:38:03.3017170Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:03.3120615Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:03.3492625Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:2868:5: 0x7ff7937b2c8e in unexpectedStatus (test_zcu.obj)
+2026-01-30T00:38:03.3811253Z     return error.Unexpected;
+2026-01-30T00:38:03.3894020Z     ^
+2026-01-30T00:38:03.4176542Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:17: 0x7ff7937b2493 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:03.4226521Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:03.4518280Z                 ^
+2026-01-30T00:38:03.4563829Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:951:21: 0x7ff7937b37cb in ReadLink (test_zcu.obj)
+2026-01-30T00:38:03.4867947Z         else => |e| return e,
+2026-01-30T00:38:03.4905103Z                     ^
+2026-01-30T00:38:03.5204481Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:5: 0x7ff7937b2e5f in readLinkW (test_zcu.obj)
+2026-01-30T00:38:03.5244570Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:38:03.5522949Z     ^
+2026-01-30T00:38:03.5591937Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:9: 0x7ff79379a8ff in readLink (test_zcu.obj)
+2026-01-30T00:38:03.5845059Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:38:03.5913360Z         ^
+2026-01-30T00:38:03.6171721Z D:\a\ZOW\ZOW\src\fs\operations.zig:34:17: 0x7ff79379a5be in getFileType (test_zcu.obj)
+2026-01-30T00:38:03.6250558Z         else => return read_err,
+2026-01-30T00:38:03.6508923Z                 ^
+2026-01-30T00:38:03.6585809Z D:\a\ZOW\ZOW\src\core\stow.zig:415:29: 0x7ff7937ad600 in unstowNode (test_zcu.obj)
+2026-01-30T00:38:03.6865233Z         const target_type = try operations.getFileType(target_dir, node_name);
+2026-01-30T00:38:03.6909957Z                             ^
+2026-01-30T00:38:03.7201486Z D:\a\ZOW\ZOW\src\core\stow.zig:389:13: 0x7ff793796c40 in unstowContents (test_zcu.obj)
+2026-01-30T00:38:03.7239645Z             try self.unstowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+2026-01-30T00:38:03.7530950Z             ^
+2026-01-30T00:38:03.7571688Z D:\a\ZOW\ZOW\src\core\stow.zig:368:9: 0x7ff793796837 in unstowPackage (test_zcu.obj)
+2026-01-30T00:38:03.7850807Z         try self.unstowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+2026-01-30T00:38:03.7890944Z         ^
+2026-01-30T00:38:03.8220030Z D:\a\ZOW\ZOW\src\core\stow.zig:131:17: 0x7ff79379a11f in processPackage (test_zcu.obj)
+2026-01-30T00:38:03.8230148Z                 try self.unstowPackage(stow_dir, target_dir, pkg_action.name);
+2026-01-30T00:38:03.8547409Z                 ^
+2026-01-30T00:38:03.8564892Z D:\a\ZOW\ZOW\src\core\stow.zig:94:13: 0x7ff7937a0bc7 in execute (test_zcu.obj)
+2026-01-30T00:38:03.8882143Z             try self.processPackage(stow_dir, target_dir, pkg_action);
+2026-01-30T00:38:03.8898960Z             ^
+2026-01-30T00:38:03.9256498Z D:\a\ZOW\ZOW\src\root.zig:74:5: 0x7ff79383751c in restowPackage (test_zcu.obj)
+2026-01-30T00:38:03.9316913Z     try engine.execute();
+2026-01-30T00:38:03.9575283Z     ^
+2026-01-30T00:38:03.9636583Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:97:5: 0x7ff7938377b7 in test.restow preserves other packages (test_zcu.obj)
+2026-01-30T00:38:03.9894401Z     try zow.restowPackage(allocator, "pkg1", opts);
+2026-01-30T00:38:03.9955189Z     ^
+2026-01-30T00:38:04.0234410Z error: 'path_edge_cases_test.test.stow creates parent directories' failed: C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\testing.zig:607:14: 0x7ff793837f0f in expect (test_zcu.obj)
+2026-01-30T00:38:04.0302049Z     if (!ok) return error.TestUnexpectedResult;
+2026-01-30T00:38:04.0588196Z              ^
+2026-01-30T00:38:04.0632165Z D:\a\ZOW\ZOW\test\integration\path_edge_cases_test.zig:147:5: 0x7ff79383811d in test.stow creates parent directories (test_zcu.obj)
+2026-01-30T00:38:04.0965776Z     try std.testing.expect(dir_exists);
+2026-01-30T00:38:04.1003367Z     ^
+2026-01-30T00:38:04.1285200Z error: while executing test 'path_edge_cases_test.test.stow with files at different levels', the following test command failed:
+2026-01-30T00:38:04.1343222Z ".\\.zig-cache\\o\\872dc3d90060c1771a9dfc08e0bcbe7b\\test.exe" "--cache-dir=.\\.zig-cache" --seed=0xed4ab74d --listen=-
+2026-01-30T00:38:05.2330849Z test
+2026-01-30T00:38:05.2344157Z +- run test 2/3 passed, 1 failed
+2026-01-30T00:38:05.2350134Z error: 'unstow_test.test.unstow with tree refolding' failed: error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:05.2351601Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff75bbd2686 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:05.2355414Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:05.2530894Z                                        ^
+2026-01-30T00:38:05.2534595Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff75bbd386c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:05.2536917Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:05.2586619Z                        ^
+2026-01-30T00:38:05.3016373Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff75bbd5738 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:05.3389511Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:05.3494281Z                            ^
+2026-01-30T00:38:05.4001787Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff75bbc1835 in readlink (test_zcu.obj)
+2026-01-30T00:38:05.4042353Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:05.4323307Z                         ^
+2026-01-30T00:38:05.4381685Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff75bbc166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:05.4658106Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:05.4706193Z                          ^
+2026-01-30T00:38:05.4985240Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff75bbc1a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:05.5025392Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:05.5311862Z                                    ^
+2026-01-30T00:38:05.5344789Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff75bbc1ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:05.5646641Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:05.5678881Z                                         ^
+2026-01-30T00:38:05.5973506Z D:\a\ZOW\ZOW\test\integration\unstow_test.zig:19:37: 0x7ff75bbc23cb in test.unstow single package (test_zcu.obj)
+2026-01-30T00:38:05.6001678Z     try testutil.expectSymlinkExists(&env, "bin/app");
+2026-01-30T00:38:05.6295309Z                                     ^
+2026-01-30T00:38:05.6322324Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff75bc6ce74 in mainServer (test_zcu.obj)
+2026-01-30T00:38:05.6623522Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:05.6643876Z                             ^
+2026-01-30T00:38:05.7061612Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff75bc6a927 in main (test_zcu.obj)
+2026-01-30T00:38:05.7062748Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:05.7383154Z                          ^
+2026-01-30T00:38:05.7395493Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff75bc6a3fc in WinStartup (test_zcu.obj)
+2026-01-30T00:38:05.7729462Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:05.7749163Z                                                     ^
+2026-01-30T00:38:05.8065886Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:05.8384452Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:05.8385219Z Expected symlink to exist: share/doc/file1.txt
+2026-01-30T00:38:05.8703926Z D:\a\ZOW\ZOW\test\testutil.zig:99:9: 0x7ff75bbc1d09 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:05.8708170Z         return error.TestExpectedEqual;
+2026-01-30T00:38:05.9027552Z         ^
+2026-01-30T00:38:05.9035276Z D:\a\ZOW\ZOW\test\integration\unstow_test.zig:66:5: 0x7ff75bc573c4 in test.unstow with tree refolding (test_zcu.obj)
+2026-01-30T00:38:05.9418866Z     try testutil.expectSymlinkExists(&env, "share/doc/file1.txt");
+2026-01-30T00:38:05.9738409Z     ^
+2026-01-30T00:38:05.9743598Z error: while executing test 'unstow_test.test.unstow with tree refolding', the following test command failed:
+2026-01-30T00:38:05.9765172Z ".\\.zig-cache\\o\\a0f15a20c977fd017879d0c30eb28e19\\test.exe" "--cache-dir=.\\.zig-cache" --seed=0xed4ab74d --listen=-
+2026-01-30T00:38:06.2800135Z test
+2026-01-30T00:38:06.2800768Z +- run test 7/11 passed, 4 failed
+2026-01-30T00:38:06.2804088Z error: 'edge_cases_test.test.stow with conflicting file' failed: error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.2805495Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.2806458Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.2807022Z                                        ^
+2026-01-30T00:38:06.2807919Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.2810060Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.2811014Z                        ^
+2026-01-30T00:38:06.2811829Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:28: 0x7ff6d0b626e4 in readLinkW (test_zcu.obj)
+2026-01-30T00:38:06.2812838Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:38:06.2813455Z                            ^
+2026-01-30T00:38:06.2814275Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:30: 0x7ff6d0b4a8b9 in readLink (test_zcu.obj)
+2026-01-30T00:38:06.2815268Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:38:06.2815864Z                              ^
+2026-01-30T00:38:06.2816582Z D:\a\ZOW\ZOW\src\fs\operations.zig:17:21: 0x7ff6d0b4a4e4 in getFileType (test_zcu.obj)
+2026-01-30T00:38:06.2817420Z     if (dir.readLink(sub_path, &link_buf)) |_| {
+2026-01-30T00:38:06.2818001Z                     ^
+2026-01-30T00:38:06.2818648Z D:\a\ZOW\ZOW\src\core\stow.zig:234:55: 0x7ff6d0b5c2ee in stowNode (test_zcu.obj)
+2026-01-30T00:38:06.2819543Z         const target_type = try operations.getFileType(target_dir, node_name);
+2026-01-30T00:38:06.2820302Z                                                       ^
+2026-01-30T00:38:06.2821098Z D:\a\ZOW\ZOW\src\core\stow.zig:177:30: 0x7ff6d0b464dc in stowContents (test_zcu.obj)
+2026-01-30T00:38:06.2822097Z             try self.stowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+2026-01-30T00:38:06.2822906Z                              ^
+2026-01-30T00:38:06.2823531Z D:\a\ZOW\ZOW\src\core\stow.zig:156:30: 0x7ff6d0b4606b in stowPackage (test_zcu.obj)
+2026-01-30T00:38:06.2824451Z         try self.stowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+2026-01-30T00:38:06.2825188Z                              ^
+2026-01-30T00:38:06.2825870Z D:\a\ZOW\ZOW\src\core\stow.zig:121:42: 0x7ff6d0b49fd2 in processPackage (test_zcu.obj)
+2026-01-30T00:38:06.2908539Z             .stow => try self.stowPackage(stow_dir, target_dir, pkg_action.name),
+2026-01-30T00:38:06.2909357Z                                          ^
+2026-01-30T00:38:06.2910069Z D:\a\ZOW\ZOW\src\core\stow.zig:94:36: 0x7ff6d0b50b96 in execute (test_zcu.obj)
+2026-01-30T00:38:06.2910928Z             try self.processPackage(stow_dir, target_dir, pkg_action);
+2026-01-30T00:38:06.2911663Z                                    ^
+2026-01-30T00:38:06.2912359Z D:\a\ZOW\ZOW\src\root.zig:38:23: 0x7ff6d0b51088 in stowPackage (test_zcu.obj)
+2026-01-30T00:38:06.2913093Z     try engine.execute();
+2026-01-30T00:38:06.2913566Z                       ^
+2026-01-30T00:38:06.2914449Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:25:35: 0x7ff6d0b51a7d in test.stow with conflicting file (test_zcu.obj)
+2026-01-30T00:38:06.2915535Z     const result = zow.stowPackage(allocator, "pkg1", opts);
+2026-01-30T00:38:06.2916172Z                                   ^
+2026-01-30T00:38:06.2917106Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.2918563Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.2919149Z                             ^
+2026-01-30T00:38:06.2920015Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.2921092Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.2921730Z                          ^
+2026-01-30T00:38:06.2922546Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.2923600Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.2924252Z                                                     ^
+2026-01-30T00:38:06.2924837Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.2925660Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.2926331Z expected error.ConflictDetected, found error.Unexpected
+2026-01-30T00:38:06.2927341Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:2868:5: 0x7ff6d0b6254e in unexpectedStatus (test_zcu.obj)
+2026-01-30T00:38:06.2928429Z     return error.Unexpected;
+2026-01-30T00:38:06.2928918Z     ^
+2026-01-30T00:38:06.2929711Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:17: 0x7ff6d0b61d53 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.2930666Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.2931197Z                 ^
+2026-01-30T00:38:06.2931963Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:951:21: 0x7ff6d0b6308b in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.2932868Z         else => |e| return e,
+2026-01-30T00:38:06.2933343Z                     ^
+2026-01-30T00:38:06.2934120Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:5: 0x7ff6d0b6271f in readLinkW (test_zcu.obj)
+2026-01-30T00:38:06.2935108Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:38:06.2935657Z     ^
+2026-01-30T00:38:06.2936402Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:9: 0x7ff6d0b4a8ff in readLink (test_zcu.obj)
+2026-01-30T00:38:06.2938181Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:38:06.2938837Z         ^
+2026-01-30T00:38:06.2939445Z D:\a\ZOW\ZOW\src\fs\operations.zig:34:17: 0x7ff6d0b4a5be in getFileType (test_zcu.obj)
+2026-01-30T00:38:06.2940219Z         else => return read_err,
+2026-01-30T00:38:06.2940681Z                 ^
+2026-01-30T00:38:06.2941267Z D:\a\ZOW\ZOW\src\core\stow.zig:234:29: 0x7ff6d0b5c998 in stowNode (test_zcu.obj)
+2026-01-30T00:38:06.2942172Z         const target_type = try operations.getFileType(target_dir, node_name);
+2026-01-30T00:38:06.2942876Z                             ^
+2026-01-30T00:38:06.2943557Z D:\a\ZOW\ZOW\src\core\stow.zig:177:13: 0x7ff6d0b4664b in stowContents (test_zcu.obj)
+2026-01-30T00:38:06.2944565Z             try self.stowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+2026-01-30T00:38:06.2945374Z             ^
+2026-01-30T00:38:06.2945986Z D:\a\ZOW\ZOW\src\core\stow.zig:156:9: 0x7ff6d0b460d7 in stowPackage (test_zcu.obj)
+2026-01-30T00:38:06.2946863Z         try self.stowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+2026-01-30T00:38:06.2947525Z         ^
+2026-01-30T00:38:06.2948438Z D:\a\ZOW\ZOW\src\core\stow.zig:121:22: 0x7ff6d0b4a04d in processPackage (test_zcu.obj)
+2026-01-30T00:38:06.2949339Z             .stow => try self.stowPackage(stow_dir, target_dir, pkg_action.name),
+2026-01-30T00:38:06.2950020Z                      ^
+2026-01-30T00:38:06.2950624Z D:\a\ZOW\ZOW\src\core\stow.zig:94:13: 0x7ff6d0b50bc7 in execute (test_zcu.obj)
+2026-01-30T00:38:06.2951448Z             try self.processPackage(stow_dir, target_dir, pkg_action);
+2026-01-30T00:38:06.2952079Z             ^
+2026-01-30T00:38:06.2952654Z D:\a\ZOW\ZOW\src\root.zig:38:5: 0x7ff6d0b510b8 in stowPackage (test_zcu.obj)
+2026-01-30T00:38:06.2953702Z     try engine.execute();
+2026-01-30T00:38:06.2954165Z     ^
+2026-01-30T00:38:06.2954991Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\testing.zig:64:13: 0x7ff6d0b516c6 in expectError__anon_2386 (test_zcu.obj)
+2026-01-30T00:38:06.2956008Z             return error.TestUnexpectedError;
+2026-01-30T00:38:06.2956590Z             ^
+2026-01-30T00:38:06.2957442Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:26:5: 0x7ff6d0b51afb in test.stow with conflicting file (test_zcu.obj)
+2026-01-30T00:38:06.2958584Z     try std.testing.expectError(error.ConflictDetected, result);
+2026-01-30T00:38:06.2959242Z     ^
+2026-01-30T00:38:06.2960046Z error: 'edge_cases_test.test.stow with symlink to different location' failed: error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.2961493Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.2962713Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.2963280Z                                        ^
+2026-01-30T00:38:06.2964159Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.2965477Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.2966389Z                        ^
+2026-01-30T00:38:06.2967174Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:28: 0x7ff6d0b626e4 in readLinkW (test_zcu.obj)
+2026-01-30T00:38:06.2968463Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:38:06.2969073Z                            ^
+2026-01-30T00:38:06.2969890Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:30: 0x7ff6d0b4a8b9 in readLink (test_zcu.obj)
+2026-01-30T00:38:06.2970869Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:38:06.2971489Z                              ^
+2026-01-30T00:38:06.2972194Z D:\a\ZOW\ZOW\src\fs\operations.zig:17:21: 0x7ff6d0b4a4e4 in getFileType (test_zcu.obj)
+2026-01-30T00:38:06.2973001Z     if (dir.readLink(sub_path, &link_buf)) |_| {
+2026-01-30T00:38:06.2973557Z                     ^
+2026-01-30T00:38:06.2974163Z D:\a\ZOW\ZOW\src\core\stow.zig:234:55: 0x7ff6d0b5c2ee in stowNode (test_zcu.obj)
+2026-01-30T00:38:06.2975052Z         const target_type = try operations.getFileType(target_dir, node_name);
+2026-01-30T00:38:06.2975813Z                                                       ^
+2026-01-30T00:38:06.2976535Z D:\a\ZOW\ZOW\src\core\stow.zig:177:30: 0x7ff6d0b464dc in stowContents (test_zcu.obj)
+2026-01-30T00:38:06.2977541Z             try self.stowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+2026-01-30T00:38:06.2978318Z                              ^
+2026-01-30T00:38:06.2978987Z D:\a\ZOW\ZOW\src\core\stow.zig:156:30: 0x7ff6d0b4606b in stowPackage (test_zcu.obj)
+2026-01-30T00:38:06.2979927Z         try self.stowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+2026-01-30T00:38:06.2980665Z                              ^
+2026-01-30T00:38:06.2981363Z D:\a\ZOW\ZOW\src\core\stow.zig:121:42: 0x7ff6d0b49fd2 in processPackage (test_zcu.obj)
+2026-01-30T00:38:06.2982289Z             .stow => try self.stowPackage(stow_dir, target_dir, pkg_action.name),
+2026-01-30T00:38:06.2982993Z                                          ^
+2026-01-30T00:38:06.2983669Z D:\a\ZOW\ZOW\src\core\stow.zig:94:36: 0x7ff6d0b50b96 in execute (test_zcu.obj)
+2026-01-30T00:38:06.2984499Z             try self.processPackage(stow_dir, target_dir, pkg_action);
+2026-01-30T00:38:06.2985189Z                                    ^
+2026-01-30T00:38:06.2986727Z D:\a\ZOW\ZOW\src\root.zig:38:23: 0x7ff6d0b51088 in stowPackage (test_zcu.obj)
+2026-01-30T00:38:06.2987489Z     try engine.execute();
+2026-01-30T00:38:06.2987955Z                       ^
+2026-01-30T00:38:06.2988873Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:51:35: 0x7ff6d0be6a1a in test.stow with symlink to different location (test_zcu.obj)
+2026-01-30T00:38:06.2990501Z     const result = zow.stowPackage(allocator, "pkg1", opts);
+2026-01-30T00:38:06.2991414Z                                   ^
+2026-01-30T00:38:06.2992363Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.2993361Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.2993926Z                             ^
+2026-01-30T00:38:06.2994843Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.2995947Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.2996627Z                          ^
+2026-01-30T00:38:06.2997446Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.2998692Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.2999361Z                                                     ^
+2026-01-30T00:38:06.2999944Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.3000510Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.3001152Z expected error.ConflictDetected, found error.Unexpected
+2026-01-30T00:38:06.3002192Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:2868:5: 0x7ff6d0b6254e in unexpectedStatus (test_zcu.obj)
+2026-01-30T00:38:06.3003180Z     return error.Unexpected;
+2026-01-30T00:38:06.3003667Z     ^
+2026-01-30T00:38:06.3004401Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:17: 0x7ff6d0b61d53 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3005387Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3005892Z                 ^
+2026-01-30T00:38:06.3006666Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:951:21: 0x7ff6d0b6308b in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3007628Z         else => |e| return e,
+2026-01-30T00:38:06.3008084Z                     ^
+2026-01-30T00:38:06.3008856Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:5: 0x7ff6d0b6271f in readLinkW (test_zcu.obj)
+2026-01-30T00:38:06.3009842Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:38:06.3104953Z     ^
+2026-01-30T00:38:06.3105778Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:9: 0x7ff6d0b4a8ff in readLink (test_zcu.obj)
+2026-01-30T00:38:06.3106665Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:38:06.3107270Z         ^
+2026-01-30T00:38:06.3107827Z D:\a\ZOW\ZOW\src\fs\operations.zig:34:17: 0x7ff6d0b4a5be in getFileType (test_zcu.obj)
+2026-01-30T00:38:06.3108486Z         else => return read_err,
+2026-01-30T00:38:06.3108923Z                 ^
+2026-01-30T00:38:06.3109444Z D:\a\ZOW\ZOW\src\core\stow.zig:234:29: 0x7ff6d0b5c998 in stowNode (test_zcu.obj)
+2026-01-30T00:38:06.3110248Z         const target_type = try operations.getFileType(target_dir, node_name);
+2026-01-30T00:38:06.3110883Z                             ^
+2026-01-30T00:38:06.3111470Z D:\a\ZOW\ZOW\src\core\stow.zig:177:13: 0x7ff6d0b4664b in stowContents (test_zcu.obj)
+2026-01-30T00:38:06.3112618Z             try self.stowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+2026-01-30T00:38:06.3113343Z             ^
+2026-01-30T00:38:06.3113896Z D:\a\ZOW\ZOW\src\core\stow.zig:156:9: 0x7ff6d0b460d7 in stowPackage (test_zcu.obj)
+2026-01-30T00:38:06.3114796Z         try self.stowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+2026-01-30T00:38:06.3115497Z         ^
+2026-01-30T00:38:06.3116123Z D:\a\ZOW\ZOW\src\core\stow.zig:121:22: 0x7ff6d0b4a04d in processPackage (test_zcu.obj)
+2026-01-30T00:38:06.3117044Z             .stow => try self.stowPackage(stow_dir, target_dir, pkg_action.name),
+2026-01-30T00:38:06.3117734Z                      ^
+2026-01-30T00:38:06.3118376Z D:\a\ZOW\ZOW\src\core\stow.zig:94:13: 0x7ff6d0b50bc7 in execute (test_zcu.obj)
+2026-01-30T00:38:06.3119634Z             try self.processPackage(stow_dir, target_dir, pkg_action);
+2026-01-30T00:38:06.3120300Z             ^
+2026-01-30T00:38:06.3120875Z D:\a\ZOW\ZOW\src\root.zig:38:5: 0x7ff6d0b510b8 in stowPackage (test_zcu.obj)
+2026-01-30T00:38:06.3121556Z     try engine.execute();
+2026-01-30T00:38:06.3122011Z     ^
+2026-01-30T00:38:06.3122810Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\testing.zig:64:13: 0x7ff6d0b516c6 in expectError__anon_2386 (test_zcu.obj)
+2026-01-30T00:38:06.3123828Z             return error.TestUnexpectedError;
+2026-01-30T00:38:06.3124396Z             ^
+2026-01-30T00:38:06.3125307Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:52:5: 0x7ff6d0be6a98 in test.stow with symlink to different location (test_zcu.obj)
+2026-01-30T00:38:06.3126494Z     try std.testing.expectError(error.ConflictDetected, result);
+2026-01-30T00:38:06.3127135Z     ^
+2026-01-30T00:38:06.3128285Z error: 'edge_cases_test.test.stow with no-folding creates individual symlinks' failed: error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.3129714Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3130703Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3131302Z                                        ^
+2026-01-30T00:38:06.3132497Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3133804Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.3134746Z                        ^
+2026-01-30T00:38:06.3135564Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6d0be7648 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:06.3136546Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:06.3137213Z                            ^
+2026-01-30T00:38:06.3138103Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6d0be6d25 in readlink (test_zcu.obj)
+2026-01-30T00:38:06.3139102Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:06.3139704Z                         ^
+2026-01-30T00:38:06.3140509Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6d0be6b7e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:06.3141448Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:06.3142051Z                          ^
+2026-01-30T00:38:06.3142982Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6d0be6f2d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3143797Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:06.3144378Z                                    ^
+2026-01-30T00:38:06.3145085Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6d0be7191 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3145850Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:06.3146401Z                                         ^
+2026-01-30T00:38:06.3147344Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:104:37: 0x7ff6d0be7e15 in test.stow with deep nested directories (test_zcu.obj)
+2026-01-30T00:38:06.3148819Z     try testutil.expectSymlinkExists(&env, "share/doc/pkg1/subdir1/subdir2/file.txt");
+2026-01-30T00:38:06.3149605Z                                     ^
+2026-01-30T00:38:06.3150510Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.3151520Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.3152089Z                             ^
+2026-01-30T00:38:06.3152962Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.3154026Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.3154700Z                          ^
+2026-01-30T00:38:06.3155810Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.3156816Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.3157469Z                                                     ^
+2026-01-30T00:38:06.3158042Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.3158619Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.3159168Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.3160063Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3161027Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3161558Z                                        ^
+2026-01-30T00:38:06.3162405Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3163927Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.3164850Z                        ^
+2026-01-30T00:38:06.3165591Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6d0be7648 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:06.3166577Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:06.3167217Z                            ^
+2026-01-30T00:38:06.3168151Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6d0be6d25 in readlink (test_zcu.obj)
+2026-01-30T00:38:06.3169105Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:06.3169678Z                         ^
+2026-01-30T00:38:06.3170453Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6d0be6b7e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:06.3171374Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:06.3171935Z                          ^
+2026-01-30T00:38:06.3172606Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6d0be6f2d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3173429Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:06.3173975Z                                    ^
+2026-01-30T00:38:06.3174684Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6d0be7191 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3175520Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:06.3176086Z                                         ^
+2026-01-30T00:38:06.3176966Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:152:37: 0x7ff6d0be8a18 in test.restow with file changes (test_zcu.obj)
+2026-01-30T00:38:06.3178014Z     try testutil.expectSymlinkExists(&env, "bin/app1");
+2026-01-30T00:38:06.3178624Z                                     ^
+2026-01-30T00:38:06.3179543Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.3180520Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.3181082Z                             ^
+2026-01-30T00:38:06.3181936Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.3183064Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.3183748Z                          ^
+2026-01-30T00:38:06.3184537Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.3185459Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.3186074Z                                                     ^
+2026-01-30T00:38:06.3186623Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.3187977Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.3188631Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.3189603Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3190859Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3191408Z                                        ^
+2026-01-30T00:38:06.3192254Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3193534Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.3194504Z                        ^
+2026-01-30T00:38:06.3195245Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6d0be7648 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:06.3196251Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:06.3196892Z                            ^
+2026-01-30T00:38:06.3197703Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6d0be6d25 in readlink (test_zcu.obj)
+2026-01-30T00:38:06.3198909Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:06.3199503Z                         ^
+2026-01-30T00:38:06.3200317Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6d0be6b7e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:06.3201241Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:06.3201767Z                          ^
+2026-01-30T00:38:06.3202427Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6d0be6f2d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3203239Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:06.3203841Z                                    ^
+2026-01-30T00:38:06.3204573Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6d0be7191 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3205388Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:06.3206296Z                                         ^
+2026-01-30T00:38:06.3207209Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:153:37: 0x7ff6d0be8a6f in test.restow with file changes (test_zcu.obj)
+2026-01-30T00:38:06.3208253Z     try testutil.expectSymlinkExists(&env, "bin/app2");
+2026-01-30T00:38:06.3208912Z                                     ^
+2026-01-30T00:38:06.3209840Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.3210847Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.3211354Z                             ^
+2026-01-30T00:38:06.3212118Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.3213156Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.3213775Z                          ^
+2026-01-30T00:38:06.3214574Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.3215587Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.3216239Z                                                     ^
+2026-01-30T00:38:06.3216799Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.3217345Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.3217857Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.3218773Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3219740Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3220269Z                                        ^
+2026-01-30T00:38:06.3221107Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3222285Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.3223175Z                        ^
+2026-01-30T00:38:06.3223916Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6d0be7648 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:06.3225094Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:06.3226031Z                            ^
+2026-01-30T00:38:06.3226836Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6d0be6d25 in readlink (test_zcu.obj)
+2026-01-30T00:38:06.3227760Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:06.3228334Z                         ^
+2026-01-30T00:38:06.3229134Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6d0be6b7e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:06.3230057Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:06.3230590Z                          ^
+2026-01-30T00:38:06.3231233Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6d0be6f2d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3232250Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:06.3232836Z                                    ^
+2026-01-30T00:38:06.3233570Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6d0be7191 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3234368Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:06.3234930Z                                         ^
+2026-01-30T00:38:06.3235841Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:154:37: 0x7ff6d0be8ac6 in test.restow with file changes (test_zcu.obj)
+2026-01-30T00:38:06.3236842Z     try testutil.expectSymlinkExists(&env, "bin/app3");
+2026-01-30T00:38:06.3237628Z                                     ^
+2026-01-30T00:38:06.3238558Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.3239565Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.3240114Z                             ^
+2026-01-30T00:38:06.3240977Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.3242071Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.3242731Z                          ^
+2026-01-30T00:38:06.3243537Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.3244520Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.3245144Z                                                     ^
+2026-01-30T00:38:06.3245708Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.3246575Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.3247436Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\testing.zig:607:14: 0x7ff6d0be806f in expect (test_zcu.obj)
+2026-01-30T00:38:06.3248365Z     if (!ok) return error.TestUnexpectedResult;
+2026-01-30T00:38:06.3248908Z              ^
+2026-01-30T00:38:06.3249817Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:176:5: 0x7ff6d0be8d2d in test.stow with no-folding creates individual symlinks (test_zcu.obj)
+2026-01-30T00:38:06.3250797Z     try std.testing.expect(is_dir);
+2026-01-30T00:38:06.3251248Z     ^
+2026-01-30T00:38:06.3252227Z error: 'edge_cases_test.test.unstow only removes owned symlinks' failed: LINK D:\a\ZOW\ZOW\.zig-cache\tmp\Cs2AWy5ECXe392IJ\target\bin -> ..\stow\pkg1\bin
+2026-01-30T00:38:06.3253306Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.3254176Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3254967Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3255499Z                                        ^
+2026-01-30T00:38:06.3256338Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3257613Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.3258790Z                        ^
+2026-01-30T00:38:06.3259629Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6d0be7648 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:06.3260550Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:06.3261205Z                            ^
+2026-01-30T00:38:06.3262008Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6d0be6d25 in readlink (test_zcu.obj)
+2026-01-30T00:38:06.3262978Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:06.3263564Z                         ^
+2026-01-30T00:38:06.3264379Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6d0be6b7e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:06.3265331Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:06.3265861Z                          ^
+2026-01-30T00:38:06.3267051Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6d0be6f2d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3267886Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:06.3268483Z                                    ^
+2026-01-30T00:38:06.3269219Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6d0be7191 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3270062Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:06.3270620Z                                         ^
+2026-01-30T00:38:06.3271639Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:220:37: 0x7ff6d0be944b in test.stow with special characters in filenames (test_zcu.obj)
+2026-01-30T00:38:06.3272854Z     try testutil.expectSymlinkExists(&env, "bin/app-with-dash");
+2026-01-30T00:38:06.3273524Z                                     ^
+2026-01-30T00:38:06.3278384Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.3279603Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.3280155Z                             ^
+2026-01-30T00:38:06.3280962Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.3282040Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.3282706Z                          ^
+2026-01-30T00:38:06.3283473Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.3284491Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.3285134Z                                                     ^
+2026-01-30T00:38:06.3285710Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.3286269Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.3287169Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.3288094Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3289142Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3289689Z                                        ^
+2026-01-30T00:38:06.3290488Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3291844Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.3292778Z                        ^
+2026-01-30T00:38:06.3293479Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6d0be7648 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:06.3294490Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:06.3295109Z                            ^
+2026-01-30T00:38:06.3295903Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6d0be6d25 in readlink (test_zcu.obj)
+2026-01-30T00:38:06.3296882Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:06.3297699Z                         ^
+2026-01-30T00:38:06.3298519Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6d0be6b7e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:06.3299472Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:06.3300022Z                          ^
+2026-01-30T00:38:06.3300690Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6d0be6f2d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3301493Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:06.3302928Z                                    ^
+2026-01-30T00:38:06.3303663Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6d0be7191 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3304685Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:06.3305266Z                                         ^
+2026-01-30T00:38:06.3306262Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:221:37: 0x7ff6d0be9492 in test.stow with special characters in filenames (test_zcu.obj)
+2026-01-30T00:38:06.3307750Z     try testutil.expectSymlinkExists(&env, "bin/app_with_underscore");
+2026-01-30T00:38:06.3308448Z                                     ^
+2026-01-30T00:38:06.3309365Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.3310389Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.3310961Z                             ^
+2026-01-30T00:38:06.3311813Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.3312818Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.3313479Z                          ^
+2026-01-30T00:38:06.3314300Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.3315298Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.3316014Z                                                     ^
+2026-01-30T00:38:06.3316575Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.3317124Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.3317661Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.3318565Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3319540Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3320069Z                                        ^
+2026-01-30T00:38:06.3320939Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3322147Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.3323066Z                        ^
+2026-01-30T00:38:06.3323865Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6d0be7648 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:06.3325102Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:06.3325740Z                            ^
+2026-01-30T00:38:06.3326517Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6d0be6d25 in readlink (test_zcu.obj)
+2026-01-30T00:38:06.3327459Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:06.3328025Z                         ^
+2026-01-30T00:38:06.3328823Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6d0be6b7e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:06.3329738Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:06.3330259Z                          ^
+2026-01-30T00:38:06.3330890Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6d0be6f2d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3331700Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:06.3332293Z                                    ^
+2026-01-30T00:38:06.3333222Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6d0be7191 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:06.3334029Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:06.3334583Z                                         ^
+2026-01-30T00:38:06.3335603Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:222:37: 0x7ff6d0be94d9 in test.stow with special characters in filenames (test_zcu.obj)
+2026-01-30T00:38:06.3336755Z     try testutil.expectSymlinkExists(&env, "bin/app.with.dots");
+2026-01-30T00:38:06.3337412Z                                     ^
+2026-01-30T00:38:06.3338322Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.3339321Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.3339880Z                             ^
+2026-01-30T00:38:06.3340926Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.3342280Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.3343157Z                          ^
+2026-01-30T00:38:06.3343943Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.3344860Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.3345475Z                                                     ^
+2026-01-30T00:38:06.3346058Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.3346638Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.3347203Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:06.3348132Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6d0b61d46 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3349106Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3349646Z                                        ^
+2026-01-30T00:38:06.3350509Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6d0b62f2c in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3351803Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:06.3352682Z                        ^
+2026-01-30T00:38:06.3353438Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:28: 0x7ff6d0b626e4 in readLinkW (test_zcu.obj)
+2026-01-30T00:38:06.3354405Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:38:06.3354981Z                            ^
+2026-01-30T00:38:06.3355763Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:30: 0x7ff6d0b4a8b9 in readLink (test_zcu.obj)
+2026-01-30T00:38:06.3356711Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:38:06.3357286Z                              ^
+2026-01-30T00:38:06.3357968Z D:\a\ZOW\ZOW\src\fs\operations.zig:17:21: 0x7ff6d0b4a4e4 in getFileType (test_zcu.obj)
+2026-01-30T00:38:06.3358770Z     if (dir.readLink(sub_path, &link_buf)) |_| {
+2026-01-30T00:38:06.3359314Z                     ^
+2026-01-30T00:38:06.3359939Z D:\a\ZOW\ZOW\src\core\stow.zig:415:55: 0x7ff6d0b5ce3a in unstowNode (test_zcu.obj)
+2026-01-30T00:38:06.3360861Z         const target_type = try operations.getFileType(target_dir, node_name);
+2026-01-30T00:38:06.3361568Z                                                       ^
+2026-01-30T00:38:06.3362539Z D:\a\ZOW\ZOW\src\core\stow.zig:389:32: 0x7ff6d0b46acb in unstowContents (test_zcu.obj)
+2026-01-30T00:38:06.3363553Z             try self.unstowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+2026-01-30T00:38:06.3364357Z                                ^
+2026-01-30T00:38:06.3365022Z D:\a\ZOW\ZOW\src\core\stow.zig:368:32: 0x7ff6d0b467cb in unstowPackage (test_zcu.obj)
+2026-01-30T00:38:06.3366007Z         try self.unstowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+2026-01-30T00:38:06.3366973Z                                ^
+2026-01-30T00:38:06.3367660Z D:\a\ZOW\ZOW\src\core\stow.zig:123:39: 0x7ff6d0b4a008 in processPackage (test_zcu.obj)
+2026-01-30T00:38:06.3368525Z                 try self.unstowPackage(stow_dir, target_dir, pkg_action.name);
+2026-01-30T00:38:06.3369163Z                                       ^
+2026-01-30T00:38:06.3369787Z D:\a\ZOW\ZOW\src\core\stow.zig:94:36: 0x7ff6d0b50b96 in execute (test_zcu.obj)
+2026-01-30T00:38:06.3370531Z             try self.processPackage(stow_dir, target_dir, pkg_action);
+2026-01-30T00:38:06.3371120Z                                    ^
+2026-01-30T00:38:06.3371778Z D:\a\ZOW\ZOW\src\root.zig:56:23: 0x7ff6d0be79ac in unstowPackage (test_zcu.obj)
+2026-01-30T00:38:06.3372472Z     try engine.execute();
+2026-01-30T00:38:06.3372917Z                       ^
+2026-01-30T00:38:06.3373836Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:241:26: 0x7ff6d0be9917 in test.unstow only removes owned symlinks (test_zcu.obj)
+2026-01-30T00:38:06.3375092Z     try zow.unstowPackage(allocator, "pkg1", opts);
+2026-01-30T00:38:06.3375675Z                          ^
+2026-01-30T00:38:06.3376534Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6d0bff424 in mainServer (test_zcu.obj)
+2026-01-30T00:38:06.3377583Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:06.3378153Z                             ^
+2026-01-30T00:38:06.3378924Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6d0bfced7 in main (test_zcu.obj)
+2026-01-30T00:38:06.3379937Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:06.3380613Z                          ^
+2026-01-30T00:38:06.3381399Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6d0bfc9ac in WinStartup (test_zcu.obj)
+2026-01-30T00:38:06.3382409Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:06.3383381Z                                                     ^
+2026-01-30T00:38:06.3383953Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:06.3384510Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:06.3385437Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:2868:5: 0x7ff6d0b6254e in unexpectedStatus (test_zcu.obj)
+2026-01-30T00:38:06.3386401Z     return error.Unexpected;
+2026-01-30T00:38:06.3386816Z     ^
+2026-01-30T00:38:06.3387517Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:17: 0x7ff6d0b61d53 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:06.3388508Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:06.3389028Z                 ^
+2026-01-30T00:38:06.3389867Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:951:21: 0x7ff6d0b6308b in ReadLink (test_zcu.obj)
+2026-01-30T00:38:06.3390723Z         else => |e| return e,
+2026-01-30T00:38:06.3391200Z                     ^
+2026-01-30T00:38:06.3392132Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1961:5: 0x7ff6d0b6271f in readLinkW (test_zcu.obj)
+2026-01-30T00:38:06.3393076Z     return windows.ReadLink(self.fd, sub_path_w, buffer);
+2026-01-30T00:38:06.3393637Z     ^
+2026-01-30T00:38:06.3394410Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs\Dir.zig:1938:9: 0x7ff6d0b4a8ff in readLink (test_zcu.obj)
+2026-01-30T00:38:06.3395353Z         return self.readLinkW(sub_path_w.span(), buffer);
+2026-01-30T00:38:06.3395910Z         ^
+2026-01-30T00:38:06.3396526Z D:\a\ZOW\ZOW\src\fs\operations.zig:34:17: 0x7ff6d0b4a5be in getFileType (test_zcu.obj)
+2026-01-30T00:38:06.3397262Z         else => return read_err,
+2026-01-30T00:38:06.3397735Z                 ^
+2026-01-30T00:38:06.3398615Z D:\a\ZOW\ZOW\src\core\stow.zig:415:29: 0x7ff6d0b5cea0 in unstowNode (test_zcu.obj)
+2026-01-30T00:38:06.3399529Z         const target_type = try operations.getFileType(target_dir, node_name);
+2026-01-30T00:38:06.3400252Z                             ^
+2026-01-30T00:38:06.3400932Z D:\a\ZOW\ZOW\src\core\stow.zig:389:13: 0x7ff6d0b46c40 in unstowContents (test_zcu.obj)
+2026-01-30T00:38:06.3403768Z             try self.unstowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+2026-01-30T00:38:06.3404615Z             ^
+2026-01-30T00:38:06.3405208Z D:\a\ZOW\ZOW\src\core\stow.zig:368:9: 0x7ff6d0b46837 in unstowPackage (test_zcu.obj)
+2026-01-30T00:38:06.3406123Z         try self.unstowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+2026-01-30T00:38:06.3406786Z         ^
+2026-01-30T00:38:06.3407392Z D:\a\ZOW\ZOW\src\core\stow.zig:123:17: 0x7ff6d0b4a068 in processPackage (test_zcu.obj)
+2026-01-30T00:38:06.3408287Z                 try self.unstowPackage(stow_dir, target_dir, pkg_action.name);
+2026-01-30T00:38:06.3408938Z                 ^
+2026-01-30T00:38:06.3409515Z D:\a\ZOW\ZOW\src\core\stow.zig:94:13: 0x7ff6d0b50bc7 in execute (test_zcu.obj)
+2026-01-30T00:38:06.3410335Z             try self.processPackage(stow_dir, target_dir, pkg_action);
+2026-01-30T00:38:06.3411226Z             ^
+2026-01-30T00:38:06.3411799Z D:\a\ZOW\ZOW\src\root.zig:56:5: 0x7ff6d0be79dc in unstowPackage (test_zcu.obj)
+2026-01-30T00:38:06.3412466Z     try engine.execute();
+2026-01-30T00:38:06.3412916Z     ^
+2026-01-30T00:38:06.3413763Z D:\a\ZOW\ZOW\test\integration\edge_cases_test.zig:241:5: 0x7ff6d0be9937 in test.unstow only removes owned symlinks (test_zcu.obj)
+2026-01-30T00:38:06.3414861Z     try zow.unstowPackage(allocator, "pkg1", opts);
+2026-01-30T00:38:06.3415426Z     ^
+2026-01-30T00:38:06.3416265Z error: while executing test 'edge_cases_test.test.unstow only removes owned symlinks', the following test command failed:
+2026-01-30T00:38:06.3417703Z ".\\.zig-cache\\o\\42b5a8a39e1281fbfc5a2d4d176b11b9\\test.exe" "--cache-dir=.\\.zig-cache" --seed=0xed4ab74d --listen=-
+2026-01-30T00:38:07.9694918Z test
+2026-01-30T00:38:07.9695305Z +- run test stderr
+2026-01-30T00:38:07.9697021Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:07.9698966Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6c14224c6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:07.9699952Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:07.9700488Z                                        ^
+2026-01-30T00:38:07.9701431Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6c14236ac in ReadLink (test_zcu.obj)
+2026-01-30T00:38:07.9703540Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:07.9704698Z                        ^
+2026-01-30T00:38:07.9705465Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6c1425578 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:07.9706463Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:07.9707163Z                            ^
+2026-01-30T00:38:07.9708037Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6c1411835 in readlink (test_zcu.obj)
+2026-01-30T00:38:07.9708925Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:07.9709478Z                         ^
+2026-01-30T00:38:07.9710296Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6c141166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:07.9711349Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:07.9711885Z                          ^
+2026-01-30T00:38:07.9712486Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6c1411a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:07.9713297Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:07.9713866Z                                    ^
+2026-01-30T00:38:07.9714763Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6c1411ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:07.9715544Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:07.9716076Z                                         ^
+2026-01-30T00:38:07.9716946Z D:\a\ZOW\ZOW\test\integration\restow_test.zig:19:37: 0x7ff6c141220b in test.restow updates package links (test_zcu.obj)
+2026-01-30T00:38:07.9718289Z     try testutil.expectSymlinkExists(&env, "bin/app");
+2026-01-30T00:38:07.9718865Z                                     ^
+2026-01-30T00:38:07.9719796Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6c14bca74 in mainServer (test_zcu.obj)
+2026-01-30T00:38:07.9720800Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:07.9721299Z                             ^
+2026-01-30T00:38:07.9722150Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6c14ba527 in main (test_zcu.obj)
+2026-01-30T00:38:07.9723204Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:07.9723847Z                          ^
+2026-01-30T00:38:07.9724629Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6c14b9ffc in WinStartup (test_zcu.obj)
+2026-01-30T00:38:07.9725828Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:07.9726453Z                                                     ^
+2026-01-30T00:38:07.9726979Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:07.9727489Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:07.9728685Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:07.9729596Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6c14224c6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:07.9730544Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:07.9731068Z                                        ^
+2026-01-30T00:38:07.9731902Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6c14236ac in ReadLink (test_zcu.obj)
+2026-01-30T00:38:07.9733085Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:07.9734111Z                        ^
+2026-01-30T00:38:07.9734779Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6c1425578 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:07.9735577Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:07.9736094Z                            ^
+2026-01-30T00:38:07.9736724Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6c1411835 in readlink (test_zcu.obj)
+2026-01-30T00:38:07.9737504Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:07.9738058Z                         ^
+2026-01-30T00:38:07.9738735Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6c141166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:07.9739490Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:07.9739934Z                          ^
+2026-01-30T00:38:07.9740475Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6c1411a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:07.9741188Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:07.9741672Z                                    ^
+2026-01-30T00:38:07.9742285Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6c1411ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:07.9742952Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:07.9743400Z                                         ^
+2026-01-30T00:38:07.9744161Z D:\a\ZOW\ZOW\test\integration\restow_test.zig:22:37: 0x7ff6c14122a5 in test.restow updates package links (test_zcu.obj)
+2026-01-30T00:38:07.9745048Z     try testutil.expectSymlinkExists(&env, "bin/app");
+2026-01-30T00:38:07.9745551Z                                     ^
+2026-01-30T00:38:07.9748359Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6c14bca74 in mainServer (test_zcu.obj)
+2026-01-30T00:38:07.9749334Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:07.9749961Z                             ^
+2026-01-30T00:38:07.9750742Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6c14ba527 in main (test_zcu.obj)
+2026-01-30T00:38:07.9753868Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:07.9754536Z                          ^
+2026-01-30T00:38:07.9755258Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6c14b9ffc in WinStartup (test_zcu.obj)
+2026-01-30T00:38:07.9756193Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:07.9756782Z                                                     ^
+2026-01-30T00:38:07.9757275Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:07.9757732Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:07.9758224Z error.Unexpected NTSTATUS=0xc0000275
+2026-01-30T00:38:07.9759057Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:386:40: 0x7ff6c14224c6 in DeviceIoControl (test_zcu.obj)
+2026-01-30T00:38:07.9760215Z         else => return unexpectedStatus(rc),
+2026-01-30T00:38:07.9762244Z                                        ^
+2026-01-30T00:38:07.9763074Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\os\windows.zig:948:24: 0x7ff6c14236ac in ReadLink (test_zcu.obj)
+2026-01-30T00:38:07.9764305Z     _ = DeviceIoControl(result_handle, FSCTL_GET_REPARSE_POINT, null, reparse_buf[0..]) catch |err| switch (err) {
+2026-01-30T00:38:07.9765173Z                        ^
+2026-01-30T00:38:07.9766083Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3347:28: 0x7ff6c1425578 in readlinkW (test_zcu.obj)
+2026-01-30T00:38:07.9767746Z     return windows.ReadLink(fs.cwd().fd, file_path, out_buffer);
+2026-01-30T00:38:07.9768921Z                            ^
+2026-01-30T00:38:07.9769726Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\posix.zig:3336:25: 0x7ff6c1411835 in readlink (test_zcu.obj)
+2026-01-30T00:38:07.9770584Z         return readlinkW(file_path_w.span(), out_buffer);
+2026-01-30T00:38:07.9771127Z                         ^
+2026-01-30T00:38:07.9771949Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\fs.zig:386:26: 0x7ff6c141166e in readLinkAbsolute (test_zcu.obj)
+2026-01-30T00:38:07.9773139Z     return posix.readlink(pathname, buffer);
+2026-01-30T00:38:07.9774089Z                          ^
+2026-01-30T00:38:07.9774917Z D:\a\ZOW\ZOW\test\testutil.zig:61:36: 0x7ff6c1411a3d in symlinkExists (test_zcu.obj)
+2026-01-30T00:38:07.9776231Z         _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+2026-01-30T00:38:07.9776965Z                                    ^
+2026-01-30T00:38:07.9777814Z D:\a\ZOW\ZOW\test\testutil.zig:96:41: 0x7ff6c1411ca1 in expectSymlinkExists (test_zcu.obj)
+2026-01-30T00:38:07.9778832Z     const exists = try env.symlinkExists(path);
+2026-01-30T00:38:07.9779378Z                                         ^
+2026-01-30T00:38:07.9780515Z D:\a\ZOW\ZOW\test\integration\restow_test.zig:49:37: 0x7ff6c14a6ed5 in test.restow cleans up orphaned links (test_zcu.obj)
+2026-01-30T00:38:07.9782049Z     try testutil.expectSymlinkExists(&env, "bin/app1");
+2026-01-30T00:38:07.9782757Z                                     ^
+2026-01-30T00:38:07.9783944Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:130:29: 0x7ff6c14bca74 in mainServer (test_zcu.obj)
+2026-01-30T00:38:07.9785402Z                 test_fn.func() catch |err| switch (err) {
+2026-01-30T00:38:07.9786084Z                             ^
+2026-01-30T00:38:07.9786882Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\compiler\test_runner.zig:64:26: 0x7ff6c14ba527 in main (test_zcu.obj)
+2026-01-30T00:38:07.9787931Z         return mainServer() catch @panic("internal test runner failure");
+2026-01-30T00:38:07.9788583Z                          ^
+2026-01-30T00:38:07.9789329Z C:\hostedtoolcache\windows\zig\0.15.2\x64\lib\std\start.zig:443:53: 0x7ff6c14b9ffc in WinStartup (test_zcu.obj)
+2026-01-30T00:38:07.9790332Z     std.os.windows.ntdll.RtlExitUserProcess(callMain());
+2026-01-30T00:38:07.9790985Z                                                     ^
+2026-01-30T00:38:07.9791604Z ???:?:?: 0x7ff94befe8d6 in ??? (KERNEL32.DLL)
+2026-01-30T00:38:07.9792445Z ???:?:?: 0x7ff94d3ec53b in ??? (ntdll.dll)
+2026-01-30T00:38:07.9792877Z 
+2026-01-30T00:38:07.9793320Z Build Summary: 9/15 steps succeeded; 5 failed; 51/64 tests passed; 13 failed
+2026-01-30T00:38:07.9794388Z test transitive failure
+2026-01-30T00:38:07.9794900Z +- run test 30/34 passed, 4 failed
+2026-01-30T00:38:07.9795458Z +- run test 3/5 passed, 2 failed
+2026-01-30T00:38:07.9795997Z +- run test 2/3 passed, 1 failed
+2026-01-30T00:38:07.9796578Z +- run test 7/11 passed, 4 failed
+2026-01-30T00:38:07.9797144Z +- run test 6/8 passed, 2 failed
+2026-01-30T00:38:07.9797520Z 
+2026-01-30T00:38:07.9797893Z error: the following build command failed with exit code 1:
+2026-01-30T00:38:07.9799915Z .zig-cache\o\8929abaef601952015055a435f5c6fe4\build.exe C:\hostedtoolcache\windows\zig\0.15.2\x64\zig.exe C:\hostedtoolcache\windows\zig\0.15.2\x64\lib D:\a\ZOW\ZOW .zig-cache C:\Users\runneradmin\AppData\Local\zig --seed 0xed4ab74d -Za2825bbd040fa907 test
+2026-01-30T00:38:08.2008423Z ##[error]Process completed with exit code 1.

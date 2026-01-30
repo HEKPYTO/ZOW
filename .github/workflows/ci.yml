@@ -29,7 +29,15 @@ jobs:
       - uses: goto-bus-stop/setup-zig@v2
         with:
           version: 0.15.2
-      
+
+      - name: Enable Symlinks (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
+          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowAllTrustedApps /t REG_DWORD /d 1 /f
+          git config --global core.symlinks true
+
       - name: Run Tests
         run: zig build test
 

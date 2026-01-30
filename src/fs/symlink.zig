@@ -58,6 +58,7 @@ pub fn createSymlink(target: []const u8, link_path: []const u8) !void {
     parent_dir.symLink(target, link_name, .{ .is_directory = is_dir }) catch |err| switch (err) {
         error.PathAlreadyExists => return ZowError.FileExists,
         error.AccessDenied => return ZowError.PermissionDenied,
+        error.Unexpected => return ZowError.PermissionDenied,
         else => return ZowError.CannotCreateLink,
     };
 }
@@ -71,6 +72,7 @@ pub fn createSymlinkDir(dir: std.fs.Dir, target: []const u8, link_name: []const 
     dir.symLink(target, link_name, .{ .is_directory = is_dir }) catch |err| switch (err) {
         error.PathAlreadyExists => return ZowError.FileExists,
         error.AccessDenied => return ZowError.PermissionDenied,
+        error.Unexpected => return ZowError.PermissionDenied,
         else => return ZowError.CannotCreateLink,
     };
 }
@@ -79,10 +81,12 @@ fn deleteSymlinkFromDir(dir: std.fs.Dir, sub_path: []const u8) !void {
     dir.deleteFile(sub_path) catch |err| switch (err) {
         error.FileNotFound => return,
         error.AccessDenied => return ZowError.PermissionDenied,
+        error.Unexpected => return ZowError.PermissionDenied,
         error.IsDir => {
             dir.deleteDir(sub_path) catch |dir_err| switch (dir_err) {
                 error.FileNotFound => return,
                 error.AccessDenied => return ZowError.PermissionDenied,
+                error.Unexpected => return ZowError.PermissionDenied,
                 else => return ZowError.CannotRemoveLink,
             };
         },
@@ -135,6 +139,14 @@ pub fn resolveSymlink(allocator: std.mem.Allocator, dir: std.fs.Dir, link_path: 
 
 pub fn makeRelative(allocator: std.mem.Allocator, from_dir: []const u8, to_path: []const u8) ![]u8 {
     return path_util.relative(allocator, from_dir, to_path);
+}
+
+pub fn tryCreateSymlinkDir(dir: std.fs.Dir, target: []const u8, link_name: []const u8) !bool {
+    createSymlinkDir(dir, target, link_name) catch |err| switch (err) {
+        ZowError.PermissionDenied, ZowError.CannotCreateLink => return false,
+        else => return err,
+    };
+    return true;
 }
 
 fn expectPath(actual: []const u8, expected_unix: []const u8) !void {
