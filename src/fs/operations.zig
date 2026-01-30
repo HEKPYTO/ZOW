@@ -21,13 +21,12 @@ pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
             error.FileNotFound => ZowError.FileNotFound,
             error.AccessDenied => ZowError.PermissionDenied,
             error.NotLink => getFileTypeNonSymlink(dir, sub_path),
-            error.Unexpected => {
+            else => {
                 if (builtin.os.tag == .windows) {
                     return getFileTypeNonSymlink(dir, sub_path);
                 }
                 return err;
             },
-            else => err,
         };
     }
 }

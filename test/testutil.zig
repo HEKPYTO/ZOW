@@ -60,7 +60,13 @@ pub const TestEnv = struct {
         var buf: [std.fs.max_path_bytes]u8 = undefined;
         _ = std.fs.readLinkAbsolute(full_path, &buf) catch |err| {
             if (err == error.FileNotFound) return false;
-            std.fs.accessAbsolute(full_path, .{}) catch return false;
+            _ = std.fs.cwd().statFile(full_path) catch |stat_err| {
+                if (stat_err == error.FileNotFound) return false;
+                if (stat_err == error.IsDir) return true;
+                var dir = std.fs.cwd().openDir(full_path, .{}) catch return false;
+                dir.close();
+                return true;
+            };
             return true;
         };
         return true;
