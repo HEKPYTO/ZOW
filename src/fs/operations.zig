@@ -111,12 +111,11 @@ pub fn isEmpty(dir: std.fs.Dir, sub_path: []const u8) !bool {
 
     var it = target_dir.iterate();
     const first = it.next() catch |err| {
-        if (builtin.os.tag == .windows) return true;
+        if (builtin.os.tag == .windows) return false;
         return err;
     };
     return first == null;
 }
-
 pub fn cleanupOrphanedLinks(allocator: std.mem.Allocator, dir: std.fs.Dir, sub_path: []const u8, stow_dir: []const u8) !void {
     if (!try symlink.isSymlink(dir, sub_path)) return;
 
