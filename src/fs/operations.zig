@@ -22,9 +22,11 @@ pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
                 error.AccessDenied => return ZowError.PermissionDenied,
                 else => return stat_err,
             };
-            if ((stat.mode & std.posix.S.IFMT) == std.posix.S.IFDIR) return .directory;
-            if ((stat.mode & std.posix.S.IFMT) == std.posix.S.IFREG) return .file;
-            return .other;
+            return switch (stat.kind) {
+                .directory => .directory,
+                .file => .file,
+                else => .other,
+            };
         },
         error.FileNotFound => return ZowError.FileNotFound,
         error.AccessDenied => return ZowError.PermissionDenied,
