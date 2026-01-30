@@ -14,28 +14,13 @@ pub const FileType = enum {
 
 pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
     var link_buf: [std.fs.max_path_bytes]u8 = undefined;
-    if (dir.readLink(sub_path, &link_buf)) |_| {
-        return .symlink;
-    } else |read_err| {
+
+    _ = dir.readLink(sub_path, &link_buf) catch |read_err| {
         if (read_err == error.FileNotFound) return ZowError.FileNotFound;
         if (read_err == error.AccessDenied) return ZowError.PermissionDenied;
-    }
-
-    const stat = dir.statFile(sub_path) catch |stat_err| {
-        if (stat_err == error.FileNotFound) return ZowError.FileNotFound;
-        if (stat_err == error.AccessDenied) return ZowError.PermissionDenied;
-        if (stat_err == error.IsDir) return .directory;
-        var sub_dir = dir.openDir(sub_path, .{}) catch return .other;
-        sub_dir.close();
-        return .directory;
+        return getFileTypeNonSymlink(dir, sub_path);
     };
-
-    return switch (stat.kind) {
-        .directory => .directory,
-        .file => .file,
-        .sym_link => .symlink,
-        else => .other,
-    };
+    return .symlink;
 }
 
 fn getFileTypeNonSymlink(dir: std.fs.Dir, sub_path: []const u8) !FileType {
