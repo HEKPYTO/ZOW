@@ -17,16 +17,16 @@ pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
     if (dir.readLink(sub_path, &link_buf)) |_| {
         return .symlink;
     } else |err| {
-        const is_not_link = err == error.NotLink or
-            (builtin.os.tag == .windows and err == error.Unexpected);
-
-        if (is_not_link) {
-            return getFileTypeNonSymlink(dir, sub_path);
-        }
-
         return switch (err) {
             error.FileNotFound => ZowError.FileNotFound,
             error.AccessDenied => ZowError.PermissionDenied,
+            error.NotLink => getFileTypeNonSymlink(dir, sub_path),
+            error.Unexpected => {
+                if (builtin.os.tag == .windows) {
+                    return getFileTypeNonSymlink(dir, sub_path);
+                }
+                return err;
+            },
             else => err,
         };
     }
