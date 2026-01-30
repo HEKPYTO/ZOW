@@ -21,26 +21,51 @@ pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
             (builtin.os.tag == .windows and err == error.Unexpected);
 
         if (is_not_link) {
-            const stat = dir.statFile(sub_path) catch |stat_err| {
-                if (stat_err == error.IsDir) return .directory;
-                return switch (stat_err) {
-                    error.FileNotFound => ZowError.FileNotFound,
-                    error.AccessDenied => ZowError.PermissionDenied,
-                    error.Unexpected => ZowError.PermissionDenied,
-                    else => stat_err,
+            var sub_dir = dir.openDir(sub_path, .{}) catch |open_err| {
+                if (open_err == error.NotDir) {
+                    return .file;
+                }
+                if (open_err == error.FileNotFound) {
+                    return ZowError.FileNotFound;
+                }
+                const stat = dir.statFile(sub_path) catch |stat_err| {
+                    if (stat_err == error.IsDir) return .directory;
+                    if (builtin.os.tag == .windows and stat_err == error.Unexpected) {
+                        if (dir.access(sub_path, .{})) |_| {
+                            return .file;
+                        } else |_| {
+                            return ZowError.FileNotFound;
+                        }
+                    }
+                    return switch (stat_err) {
+                        error.FileNotFound => ZowError.FileNotFound,
+                        error.AccessDenied => ZowError.PermissionDenied,
+                        else => stat_err,
+                    };
+                };
+                return switch (stat.kind) {
+                    .directory => .directory,
+                    .file => .file,
+                    else => .other,
                 };
             };
-            return switch (stat.kind) {
-                .directory => .directory,
-                .file => .file,
-                else => .other,
-            };
+            sub_dir.close();
+            return .directory;
         }
 
         return switch (err) {
             error.FileNotFound => ZowError.FileNotFound,
             error.AccessDenied => ZowError.PermissionDenied,
-            error.Unexpected => ZowError.PermissionDenied,
+            error.Unexpected => {
+                if (builtin.os.tag == .windows) {
+                    if (dir.access(sub_path, .{})) |_| {
+                        return .file;
+                    } else |_| {
+                        return ZowError.FileNotFound;
+                    }
+                }
+                return ZowError.PermissionDenied;
+            },
             else => err,
         };
     }
