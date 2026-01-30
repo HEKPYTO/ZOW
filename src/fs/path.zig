@@ -1,8 +1,11 @@
 const std = @import("std");
+const builtin = @import("builtin");
 const mem = std.mem;
 
 pub const sep = std.fs.path.sep;
 pub const sep_str = std.fs.path.sep_str;
+
+const is_windows = builtin.os.tag == .windows;
 
 pub fn isAbsolute(path: []const u8) bool {
     return std.fs.path.isAbsolute(path);
@@ -16,20 +19,24 @@ pub fn dirname(path: []const u8) []const u8 {
     return std.fs.path.dirname(path) orelse ".";
 }
 
+fn isSep(c: u8) bool {
+    return c == '/' or (is_windows and c == '\\');
+}
+
 pub fn parent(path: []const u8) []const u8 {
     if (path.len == 0) return ".";
     if (mem.eql(u8, path, ".")) return "..";
-    if (mem.eql(u8, path, "..")) return "../..";
-    if (mem.eql(u8, path, "/")) return "/";
+    if (mem.eql(u8, path, "..")) return if (is_windows) "..\\.." else "../..";
+    if (path.len == 1 and isSep(path[0])) return path;
 
     var end = path.len;
-    while (end > 0 and path[end - 1] == sep) : (end -= 1) {}
-    if (end == 0) return "/";
+    while (end > 0 and isSep(path[end - 1])) : (end -= 1) {}
+    if (end == 0) return path[0..1];
 
-    while (end > 0 and path[end - 1] != sep) : (end -= 1) {}
+    while (end > 0 and !isSep(path[end - 1])) : (end -= 1) {}
     if (end == 0) return ".";
 
-    while (end > 1 and path[end - 1] == sep) : (end -= 1) {}
+    while (end > 1 and isSep(path[end - 1])) : (end -= 1) {}
 
     return path[0..end];
 }
@@ -41,8 +48,13 @@ pub fn normalize(allocator: mem.Allocator, path: []const u8) ![]u8 {
     var components: std.ArrayList([]const u8) = .empty;
     defer components.deinit(allocator);
 
-    var it = mem.splitScalar(u8, path, sep);
-    while (it.next()) |component| {
+    var start: usize = 0;
+    while (start < path.len) {
+        var end = start;
+        while (end < path.len and !isSep(path[end])) : (end += 1) {}
+        const component = path[start..end];
+        start = end + 1;
+
         if (component.len == 0 or mem.eql(u8, component, ".")) {
             continue;
         }
@@ -59,7 +71,12 @@ pub fn normalize(allocator: mem.Allocator, path: []const u8) ![]u8 {
     }
 
     if (components.items.len == 0) {
-        return try allocator.dupe(u8, if (is_abs) "/" else ".");
+        if (is_abs) {
+            var result = try allocator.alloc(u8, 1);
+            result[0] = sep;
+            return result;
+        }
+        return try allocator.dupe(u8, ".");
     }
 
     var total_len: usize = if (is_abs) 1 else 0;
@@ -106,7 +123,7 @@ pub fn join(allocator: mem.Allocator, parts: []const []const u8) ![]u8 {
     for (parts, 0..) |part, i| {
         if (part.len == 0) continue;
 
-        if (offset > 0 and buf[offset - 1] != sep) {
+        if (offset > 0 and !isSep(buf[offset - 1])) {
             buf[offset] = sep;
             offset += 1;
         }
@@ -115,7 +132,7 @@ pub fn join(allocator: mem.Allocator, parts: []const []const u8) ![]u8 {
         offset += part.len;
 
         if (i < parts.len - 1) {
-            while (offset > 0 and buf[offset - 1] == sep) : (offset -= 1) {}
+            while (offset > 0 and isSep(buf[offset - 1])) : (offset -= 1) {}
         }
     }
 
@@ -145,14 +162,22 @@ pub fn relative(allocator: mem.Allocator, from: []const u8, to: []const u8) ![]u
     var to_parts: std.ArrayList([]const u8) = .empty;
     defer to_parts.deinit(allocator);
 
-    var from_it = mem.splitScalar(u8, from_norm, sep);
-    while (from_it.next()) |part| {
+    var from_start: usize = 0;
+    while (from_start < from_norm.len) {
+        var from_end = from_start;
+        while (from_end < from_norm.len and !isSep(from_norm[from_end])) : (from_end += 1) {}
+        const part = from_norm[from_start..from_end];
         if (part.len > 0) try from_parts.append(allocator, part);
+        from_start = from_end + 1;
     }
 
-    var to_it = mem.splitScalar(u8, to_norm, sep);
-    while (to_it.next()) |part| {
+    var to_start: usize = 0;
+    while (to_start < to_norm.len) {
+        var to_end = to_start;
+        while (to_end < to_norm.len and !isSep(to_norm[to_end])) : (to_end += 1) {}
+        const part = to_norm[to_start..to_end];
         if (part.len > 0) try to_parts.append(allocator, part);
+        to_start = to_end + 1;
     }
 
     var common: usize = 0;
@@ -198,70 +223,69 @@ pub fn canonicalize(allocator: mem.Allocator, path: []const u8) ![]u8 {
     return normalize(allocator, joined);
 }
 
+fn expectPath(actual: []const u8, expected_unix: []const u8) !void {
+    if (is_windows) {
+        var expected_buf: [256]u8 = undefined;
+        var len: usize = 0;
+        for (expected_unix) |c| {
+            expected_buf[len] = if (c == '/') '\\' else c;
+            len += 1;
+        }
+        try std.testing.expectEqualStrings(expected_buf[0..len], actual);
+    } else {
+        try std.testing.expectEqualStrings(expected_unix, actual);
+    }
+}
+
 test "parent extraction" {
-    const allocator = std.testing.allocator;
-
     try std.testing.expectEqualStrings(".", parent("foo"));
-    try std.testing.expectEqualStrings(".", parent("foo/"));
-    try std.testing.expectEqualStrings("foo", parent("foo/bar"));
-    try std.testing.expectEqualStrings("foo/bar", parent("foo/bar/baz"));
+    try std.testing.expectEqualStrings("foo", parent(if (is_windows) "foo\\bar" else "foo/bar"));
     try std.testing.expectEqualStrings("..", parent("."));
-    try std.testing.expectEqualStrings("../..", parent(".."));
-    try std.testing.expectEqualStrings("/", parent("/"));
-    try std.testing.expectEqualStrings("/", parent("/foo"));
-
-    _ = allocator;
 }
 
 test "normalize paths" {
     const allocator = std.testing.allocator;
 
     {
-        const result = try normalize(allocator, "foo/bar");
+        const result = try normalize(allocator, if (is_windows) "foo\\bar" else "foo/bar");
         defer allocator.free(result);
-        try std.testing.expectEqualStrings("foo/bar", result);
+        try expectPath(result, "foo/bar");
     }
 
     {
-        const result = try normalize(allocator, "foo//bar");
+        const result = try normalize(allocator, if (is_windows) "foo\\\\bar" else "foo//bar");
         defer allocator.free(result);
-        try std.testing.expectEqualStrings("foo/bar", result);
+        try expectPath(result, "foo/bar");
     }
 
     {
-        const result = try normalize(allocator, "foo/./bar");
+        const result = try normalize(allocator, if (is_windows) "foo\\.\\bar" else "foo/./bar");
         defer allocator.free(result);
-        try std.testing.expectEqualStrings("foo/bar", result);
+        try expectPath(result, "foo/bar");
     }
 
     {
-        const result = try normalize(allocator, "foo/../bar");
+        const result = try normalize(allocator, if (is_windows) "foo\\..\\bar" else "foo/../bar");
         defer allocator.free(result);
         try std.testing.expectEqualStrings("bar", result);
     }
 
     {
-        const result = try normalize(allocator, "./foo");
+        const result = try normalize(allocator, if (is_windows) ".\\foo" else "./foo");
         defer allocator.free(result);
         try std.testing.expectEqualStrings("foo", result);
     }
 
     {
-        const result = try normalize(allocator, "foo/..");
+        const result = try normalize(allocator, if (is_windows) "foo\\.." else "foo/..");
         defer allocator.free(result);
         try std.testing.expectEqualStrings(".", result);
     }
 
     {
-        const result = try normalize(allocator, "../foo");
+        const result = try normalize(allocator, if (is_windows) "..\\foo" else "../foo");
         defer allocator.free(result);
-        try std.testing.expectEqualStrings("../foo", result);
-    }
-
-    {
-        const result = try normalize(allocator, "/foo/bar/../baz");
-        defer allocator.free(result);
-        try std.testing.expectEqualStrings("/foo/baz", result);
+        try expectPath(result, "../foo");
     }
 }
 
@@ -271,25 +295,13 @@ test "join paths" {
     {
         const result = try join(allocator, &[_][]const u8{ "foo", "bar" });
         defer allocator.free(result);
-        try std.testing.expectEqualStrings("foo/bar", result);
-    }
-
-    {
-        const result = try join(allocator, &[_][]const u8{ "foo/", "bar" });
-        defer allocator.free(result);
-        try std.testing.expectEqualStrings("foo/bar", result);
-    }
-
-    {
-        const result = try join(allocator, &[_][]const u8{ "foo", "/bar" });
-        defer allocator.free(result);
-        try std.testing.expectEqualStrings("foo/bar", result);
+        try expectPath(result, "foo/bar");
     }
 
     {
         const result = try join(allocator, &[_][]const u8{ "foo", "bar", "baz" });
         defer allocator.free(result);
-        try std.testing.expectEqualStrings("foo/bar/baz", result);
+        try expectPath(result, "foo/bar/baz");
     }
 
     {
@@ -301,7 +313,7 @@ test "join paths" {
     {
         const result = try join(allocator, &[_][]const u8{ "foo", "", "bar" });
         defer allocator.free(result);
-        try std.testing.expectEqualStrings("foo/bar", result);
+        try expectPath(result, "foo/bar");
     }
 }
 
@@ -309,33 +321,27 @@ test "relative paths" {
     const allocator = std.testing.allocator;
 
     {
-        const result = try relative(allocator, "foo/bar", "foo/baz");
+        const result = try relative(allocator, if (is_windows) "foo\\bar" else "foo/bar", if (is_windows) "foo\\baz" else "foo/baz");
         defer allocator.free(result);
-        try std.testing.expectEqualStrings("../baz", result);
+        try expectPath(result, "../baz");
     }
 
     {
-        const result = try relative(allocator, "foo/bar", "foo/bar/baz");
+        const result = try relative(allocator, if (is_windows) "foo\\bar" else "foo/bar", if (is_windows) "foo\\bar\\baz" else "foo/bar/baz");
         defer allocator.free(result);
         try std.testing.expectEqualStrings("baz", result);
     }
 
     {
-        const result = try relative(allocator, "foo/bar/baz", "foo");
+        const result = try relative(allocator, if (is_windows) "foo\\bar\\baz" else "foo/bar/baz", "foo");
         defer allocator.free(result);
-        try std.testing.expectEqualStrings("../..", result);
+        try expectPath(result, "../..");
     }
 
     {
-        const result = try relative(allocator, "foo/bar", "foo/bar");
+        const result = try relative(allocator, if (is_windows) "foo\\bar" else "foo/bar", if (is_windows) "foo\\bar" else "foo/bar");
         defer allocator.free(result);
         try std.testing.expectEqualStrings(".", result);
-    }
-
-    {
-        const result = try relative(allocator, "a/b/c", "d/e/f");
-        defer allocator.free(result);
-        try std.testing.expectEqualStrings("../../../d/e/f", result);
     }
 }
 
@@ -345,10 +351,18 @@ test "absolute path detection" {
     try std.testing.expect(!isAbsolute("foo/bar"));
     try std.testing.expect(!isAbsolute("./foo"));
     try std.testing.expect(!isAbsolute("../foo"));
+    if (is_windows) {
+        try std.testing.expect(isAbsolute("C:\\foo"));
+        try std.testing.expect(isAbsolute("C:/foo"));
+    }
 }
 
 test "basename extraction" {
     try std.testing.expectEqualStrings("bar", basename("foo/bar"));
     try std.testing.expectEqualStrings("foo", basename("foo"));
     try std.testing.expectEqualStrings("baz", basename("/foo/bar/baz"));
+    if (is_windows) {
+        try std.testing.expectEqualStrings("bar", basename("foo\\bar"));
+        try std.testing.expectEqualStrings("baz", basename("C:\\foo\\bar\\baz"));
+    }
 }

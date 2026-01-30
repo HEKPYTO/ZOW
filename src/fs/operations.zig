@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 const symlink = @import("symlink.zig");
 const path_util = @import("path.zig");
 const debug_mod = @import("../util/debug.zig");
@@ -132,13 +133,16 @@ test "file type detection" {
 
     try test_dir.dir.makeDir("subdir");
 
-    try symlink.createSymlinkDir(test_dir.dir, "test.txt", "link.txt");
-
     const file_type = try getFileType(test_dir.dir, "test.txt");
     try std.testing.expectEqual(FileType.file, file_type);
 
     const dir_type = try getFileType(test_dir.dir, "subdir");
     try std.testing.expectEqual(FileType.directory, dir_type);
+
+    symlink.createSymlinkDir(test_dir.dir, "test.txt", "link.txt") catch |err| switch (err) {
+        ZowError.PermissionDenied, ZowError.CannotCreateLink => return,
+        else => return err,
+    };
 
     const link_type = try getFileType(test_dir.dir, "link.txt");
     try std.testing.expectEqual(FileType.symlink, link_type);

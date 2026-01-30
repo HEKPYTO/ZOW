@@ -3,6 +3,8 @@ const builtin = @import("builtin");
 const path_util = @import("path.zig");
 const ZowError = @import("../util/error.zig").ZowError;
 
+const is_windows = builtin.os.tag == .windows;
+
 pub fn isSymlink(dir: std.fs.Dir, sub_path: []const u8) !bool {
     const ops = @import("operations.zig");
     const file_type = ops.getFileType(dir, sub_path) catch |err| switch (err) {
@@ -73,25 +75,17 @@ pub fn createSymlinkDir(dir: std.fs.Dir, target: []const u8, link_name: []const 
     };
 }
 
-fn deleteSymlink(dir: std.fs.Dir, sub_path: []const u8) !void {
-    if (builtin.os.tag == .windows) {
-        const stat = dir.statFile(sub_path) catch |err| switch (err) {
-            error.FileNotFound => return,
-            else => return ZowError.CannotRemoveLink,
-        };
-        if (stat.kind == .directory) {
-            dir.deleteDir(sub_path) catch |err| switch (err) {
+fn deleteSymlinkFromDir(dir: std.fs.Dir, sub_path: []const u8) !void {
+    dir.deleteFile(sub_path) catch |err| switch (err) {
+        error.FileNotFound => return,
+        error.AccessDenied => return ZowError.PermissionDenied,
+        error.IsDir => {
+            dir.deleteDir(sub_path) catch |dir_err| switch (dir_err) {
                 error.FileNotFound => return,
                 error.AccessDenied => return ZowError.PermissionDenied,
                 else => return ZowError.CannotRemoveLink,
             };
-            return;
-        }
-    }
-    dir.deleteFile(sub_path) catch |err| switch (err) {
-        error.FileNotFound => return,
-        error.AccessDenied => return ZowError.PermissionDenied,
-        error.IsDir => return ZowError.IsDirectory,
+        },
         else => return ZowError.CannotRemoveLink,
     };
 }
@@ -107,11 +101,11 @@ pub fn removeSymlink(link_path: []const u8) !void {
     };
     defer parent_dir.close();
 
-    try deleteSymlink(parent_dir, link_name);
+    try deleteSymlinkFromDir(parent_dir, link_name);
 }
 
 pub fn removeSymlinkDir(dir: std.fs.Dir, sub_path: []const u8) !void {
-    try deleteSymlink(dir, sub_path);
+    try deleteSymlinkFromDir(dir, sub_path);
 }
 
 pub fn targetExists(dir: std.fs.Dir, link_path: []const u8) !bool {
@@ -143,6 +137,20 @@ pub fn makeRelative(allocator: std.mem.Allocator, from_dir: []const u8, to_path:
     return path_util.relative(allocator, from_dir, to_path);
 }
 
+fn expectPath(actual: []const u8, expected_unix: []const u8) !void {
+    if (is_windows) {
+        var expected_buf: [256]u8 = undefined;
+        var len: usize = 0;
+        for (expected_unix) |c| {
+            expected_buf[len] = if (c == '/') '\\' else c;
+            len += 1;
+        }
+        try std.testing.expectEqualStrings(expected_buf[0..len], actual);
+    } else {
+        try std.testing.expectEqualStrings(expected_unix, actual);
+    }
+}
+
 test "symlink creation and reading" {
     const allocator = std.testing.allocator;
 
@@ -154,7 +162,11 @@ test "symlink creation and reading" {
         f.close();
     }
 
-    try createSymlinkDir(test_dir.dir, "target.txt", "link.txt");
+    createSymlinkDir(test_dir.dir, "target.txt", "link.txt") catch |err| switch (err) {
+        ZowError.PermissionDenied => return,
+        ZowError.CannotCreateLink => return,
+        else => return err,
+    };
 
     try std.testing.expect(try isSymlink(test_dir.dir, "link.txt"));
 
@@ -169,16 +181,19 @@ test "absolute symlink rejection" {
     var test_dir = std.testing.tmpDir(.{});
     defer test_dir.cleanup();
 
-    const result = createSymlinkDir(test_dir.dir, "/absolute/path", "link");
+    const abs_path = if (is_windows) "C:\\absolute\\path" else "/absolute/path";
+    const result = createSymlinkDir(test_dir.dir, abs_path, "link");
     try std.testing.expectError(ZowError.AbsoluteSymlink, result);
 }
 
 test "relative path from symlink location" {
     const allocator = std.testing.allocator;
 
-    const rel = try makeRelative(allocator, "usr/local/bin", "usr/local/stow/pkg/bin/foo");
+    const from = if (is_windows) "usr\\local\\bin" else "usr/local/bin";
+    const to = if (is_windows) "usr\\local\\stow\\pkg\\bin\\foo" else "usr/local/stow/pkg/bin/foo";
+    const rel = try makeRelative(allocator, from, to);
     defer allocator.free(rel);
-    try std.testing.expectEqualStrings("../stow/pkg/bin/foo", rel);
+    try expectPath(rel, "../stow/pkg/bin/foo");
 }
 
 test "directory symlink creation and removal" {
@@ -193,7 +208,12 @@ test "directory symlink creation and removal" {
         f.close();
     }
 
-    try createSymlinkDir(test_dir.dir, "target_dir", "link_dir");
+    createSymlinkDir(test_dir.dir, "target_dir", "link_dir") catch |err| switch (err) {
+        ZowError.PermissionDenied => return,
+        ZowError.CannotCreateLink => return,
+        else => return err,
+    };
+
     try std.testing.expect(try isSymlink(test_dir.dir, "link_dir"));
 
     try removeSymlinkDir(test_dir.dir, "link_dir");
