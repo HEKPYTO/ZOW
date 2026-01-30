@@ -58,7 +58,8 @@ pub const TestEnv = struct {
         defer self.allocator.free(full_path);
 
         var buf: [std.fs.max_path_bytes]u8 = undefined;
-        _ = std.fs.readLinkAbsolute(full_path, &buf) catch {
+        _ = std.fs.readLinkAbsolute(full_path, &buf) catch |err| {
+            if (err == error.FileNotFound) return false;
             std.fs.accessAbsolute(full_path, .{}) catch return false;
             return true;
         };

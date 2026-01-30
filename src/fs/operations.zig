@@ -16,9 +16,9 @@ pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
     var link_buf: [std.fs.max_path_bytes]u8 = undefined;
     if (dir.readLink(sub_path, &link_buf)) |_| {
         return .symlink;
-    } else |read_err| {
-        const is_not_link = read_err == error.NotLink or
-            (builtin.os.tag == .windows and read_err == error.Unexpected);
+    } else |err| {
+        const is_not_link = err == error.NotLink or
+            (builtin.os.tag == .windows and err == error.Unexpected);
 
         if (is_not_link) {
             const stat = dir.statFile(sub_path) catch |stat_err| {
@@ -37,11 +37,11 @@ pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
             };
         }
 
-        return switch (read_err) {
+        return switch (err) {
             error.FileNotFound => ZowError.FileNotFound,
             error.AccessDenied => ZowError.PermissionDenied,
             error.Unexpected => ZowError.PermissionDenied,
-            else => read_err,
+            else => err,
         };
     }
 }
