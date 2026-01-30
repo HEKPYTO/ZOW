@@ -21,54 +21,49 @@ pub fn getFileType(dir: std.fs.Dir, sub_path: []const u8) !FileType {
             (builtin.os.tag == .windows and err == error.Unexpected);
 
         if (is_not_link) {
-            var sub_dir = dir.openDir(sub_path, .{}) catch |open_err| {
-                if (open_err == error.NotDir) {
-                    return .file;
-                }
-                if (open_err == error.FileNotFound) {
-                    return ZowError.FileNotFound;
-                }
-                const stat = dir.statFile(sub_path) catch |stat_err| {
-                    if (stat_err == error.IsDir) return .directory;
-                    if (builtin.os.tag == .windows and stat_err == error.Unexpected) {
-                        if (dir.access(sub_path, .{})) |_| {
-                            return .file;
-                        } else |_| {
-                            return ZowError.FileNotFound;
-                        }
-                    }
-                    return switch (stat_err) {
-                        error.FileNotFound => ZowError.FileNotFound,
-                        error.AccessDenied => ZowError.PermissionDenied,
-                        else => stat_err,
-                    };
-                };
-                return switch (stat.kind) {
-                    .directory => .directory,
-                    .file => .file,
-                    else => .other,
-                };
-            };
-            sub_dir.close();
-            return .directory;
+            return getFileTypeNonSymlink(dir, sub_path);
         }
 
         return switch (err) {
             error.FileNotFound => ZowError.FileNotFound,
             error.AccessDenied => ZowError.PermissionDenied,
-            error.Unexpected => {
-                if (builtin.os.tag == .windows) {
-                    if (dir.access(sub_path, .{})) |_| {
-                        return .file;
-                    } else |_| {
-                        return ZowError.FileNotFound;
-                    }
-                }
-                return ZowError.PermissionDenied;
-            },
             else => err,
         };
     }
+}
+
+fn getFileTypeNonSymlink(dir: std.fs.Dir, sub_path: []const u8) !FileType {
+    var sub_dir = dir.openDir(sub_path, .{}) catch |open_err| {
+        if (open_err == error.NotDir) {
+            return .file;
+        }
+        if (open_err == error.FileNotFound) {
+            return ZowError.FileNotFound;
+        }
+        if (open_err == error.AccessDenied) {
+            return ZowError.PermissionDenied;
+        }
+        if (builtin.os.tag == .windows) {
+            return getFileTypeWindowsFallback(dir, sub_path);
+        }
+        return open_err;
+    };
+    sub_dir.close();
+    return .directory;
+}
+
+fn getFileTypeWindowsFallback(dir: std.fs.Dir, sub_path: []const u8) FileType {
+    const stat = dir.statFile(sub_path) catch |stat_err| {
+        if (stat_err == error.IsDir) return .directory;
+        dir.access(sub_path, .{}) catch return .other;
+        return .file;
+    };
+    return switch (stat.kind) {
+        .directory => .directory,
+        .file => .file,
+        .sym_link => .symlink,
+        else => .other,
+    };
 }
 
 pub fn exists(dir: std.fs.Dir, sub_path: []const u8) bool {
@@ -77,7 +72,12 @@ pub fn exists(dir: std.fs.Dir, sub_path: []const u8) bool {
 }
 
 pub fn isDirectory(dir: std.fs.Dir, sub_path: []const u8) bool {
-    const stat = dir.statFile(sub_path) catch return false;
+    const stat = dir.statFile(sub_path) catch |err| {
+        if (err == error.IsDir) return true;
+        var sub_dir = dir.openDir(sub_path, .{}) catch return false;
+        sub_dir.close();
+        return true;
+    };
     return stat.kind == .directory;
 }
 
@@ -110,12 +110,19 @@ pub fn isEmpty(dir: std.fs.Dir, sub_path: []const u8) !bool {
     var target_dir = dir.openDir(sub_path, .{ .iterate = true }) catch |err| switch (err) {
         error.FileNotFound => return true,
         error.NotDir => return ZowError.NotADirectory,
-        else => return err,
+        error.AccessDenied => return ZowError.PermissionDenied,
+        else => {
+            if (builtin.os.tag == .windows) return ZowError.NotADirectory;
+            return err;
+        },
     };
     defer target_dir.close();
 
     var it = target_dir.iterate();
-    const first = try it.next();
+    const first = it.next() catch |err| {
+        if (builtin.os.tag == .windows) return true;
+        return err;
+    };
     return first == null;
 }
 
