@@ -21,7 +21,10 @@ pub fn linkOwnedByPackage(
     defer if (stow_path) |p| allocator.free(p);
 
     if (stow_path) |p| {
-        const expected_prefix = try std.fs.path.join(allocator, &[_][]const u8{ stow_dir, package_name });
+        const real_stow_dir = std.fs.cwd().realpathAlloc(allocator, stow_dir) catch stow_dir;
+        defer if (real_stow_dir.ptr != stow_dir.ptr) allocator.free(real_stow_dir);
+
+        const expected_prefix = try std.fs.path.join(allocator, &[_][]const u8{ real_stow_dir, package_name });
         defer allocator.free(expected_prefix);
 
         return std.mem.startsWith(u8, p, expected_prefix);
@@ -65,8 +68,11 @@ pub fn getPackageFromLink(
     const stow_path = try findStowedPath(allocator, target_dir, link_path, target, stow_dir) orelse return null;
     defer allocator.free(stow_path);
 
-    const rel_to_stow = if (std.mem.startsWith(u8, stow_path, stow_dir))
-        stow_path[stow_dir.len..]
+    const real_stow_dir = std.fs.cwd().realpathAlloc(allocator, stow_dir) catch stow_dir;
+    defer if (real_stow_dir.ptr != stow_dir.ptr) allocator.free(real_stow_dir);
+
+    const rel_to_stow = if (std.mem.startsWith(u8, stow_path, real_stow_dir))
+        stow_path[real_stow_dir.len..]
     else
         return null;
 
@@ -100,7 +106,10 @@ fn findStowedPath(
     };
     defer allocator.free(abs_path);
 
-    if (std.mem.startsWith(u8, abs_path, stow_dir)) {
+    const real_stow_dir = std.fs.cwd().realpathAlloc(allocator, stow_dir) catch stow_dir;
+    defer if (real_stow_dir.ptr != stow_dir.ptr) allocator.free(real_stow_dir);
+
+    if (std.mem.startsWith(u8, abs_path, real_stow_dir)) {
         return try allocator.dupe(u8, abs_path);
     }
 

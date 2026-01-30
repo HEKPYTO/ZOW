@@ -5,6 +5,7 @@ const PackageAction = @import("../config/options.zig").PackageAction;
 const ConflictList = @import("conflict.zig").ConflictList;
 const TaskQueue = @import("task.zig").TaskQueue;
 const PatternList = @import("../ignore/patterns.zig").PatternList;
+const builtin_ignore = @import("../ignore/builtin.zig");
 const path_util = @import("../fs/path.zig");
 const symlink_util = @import("../fs/symlink.zig");
 const operations = @import("../fs/operations.zig");
@@ -522,8 +523,10 @@ pub const StowEngine = struct {
     }
 
     fn shouldIgnore(self: *const StowEngine, name: []const u8) bool {
+        if (self.override_patterns.matches(name)) return false;
         return self.ignore_patterns.matches(name) or
-            self.defer_patterns.matches(name);
+            self.defer_patterns.matches(name) or
+            builtin_ignore.isBuiltinIgnored(name);
     }
 };
 

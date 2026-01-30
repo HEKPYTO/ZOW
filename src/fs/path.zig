@@ -172,10 +172,9 @@ pub fn relative(allocator: mem.Allocator, from: []const u8, to: []const u8) ![]u
         try result.appendSlice(allocator, "..");
     }
 
-    for (to_parts.items[common..], 0..) |part, i| {
+    for (to_parts.items[common..]) |part| {
         if (result.items.len > 0) try result.append(allocator, sep);
         try result.appendSlice(allocator, part);
-        _ = i;
     }
 
     if (result.items.len == 0) {

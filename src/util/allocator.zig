@@ -46,7 +46,7 @@ pub fn splitString(allocator: std.mem.Allocator, s: []const u8, delimiter: u8) !
         try list.append(allocator, part);
     }
 
-    return list.toOwnedSlice();
+    return list.toOwnedSlice(allocator);
 }
 
 pub const StringBuffer = struct {
@@ -56,24 +56,24 @@ pub const StringBuffer = struct {
     pub fn init(allocator: std.mem.Allocator) StringBuffer {
         return .{
             .allocator = allocator,
-            .buffer = std.ArrayList(u8){ .items = &.{}, .capacity = 0, .allocator = allocator },
+            .buffer = .empty,
         };
     }
 
     pub fn deinit(self: *StringBuffer) void {
-        self.buffer.deinit(allocator);
+        self.buffer.deinit(self.allocator);
     }
 
     pub fn append(self: *StringBuffer, s: []const u8) !void {
-        try self.buffer.appendSlice(allocator, s);
+        try self.buffer.appendSlice(self.allocator, s);
     }
 
     pub fn appendByte(self: *StringBuffer, c: u8) !void {
-        try self.buffer.append(allocator, c);
+        try self.buffer.append(self.allocator, c);
     }
 
     pub fn toOwnedSlice(self: *StringBuffer) ![]u8 {
-        return self.buffer.toOwnedSlice();
+        return self.buffer.toOwnedSlice(self.allocator);
     }
 
     pub fn items(self: *const StringBuffer) []const u8 {
@@ -154,11 +154,11 @@ test "string buffer" {
     const allocator = std.testing.allocator;
 
     var buf = StringBuffer.init(allocator);
-    defer buf.deinit(allocator);
+    defer buf.deinit();
 
-    try buf.append(allocator, "hello");
+    try buf.append("hello");
     try buf.appendByte(' ');
-    try buf.append(allocator, "world");
+    try buf.append("world");
 
     try std.testing.expectEqualStrings("hello world", buf.items());
 

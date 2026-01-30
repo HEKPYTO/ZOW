@@ -72,13 +72,13 @@ pub const CollectVisitor = struct {
 
     pub fn visit(self: *CollectVisitor, entry: *const Entry) !void {
         const path_copy = try self.allocator.dupe(u8, entry.path);
-        try self.entries.append(allocator, path_copy);
+        try self.entries.append(self.allocator, path_copy);
     }
 };
 
 test "directory traversal" {
     const allocator = std.testing.allocator;
-    const test_dir = std.testing.tmpDir(.{});
+    var test_dir = std.testing.tmpDir(.{});
     defer test_dir.cleanup();
 
     try test_dir.dir.makeDir("dir1");
@@ -97,11 +97,11 @@ test "directory traversal" {
     }
 
     var ignore = PatternList.init(allocator);
-    defer ignore.deinit(allocator);
+    defer ignore.deinit();
     var defer_pat = PatternList.init(allocator);
-    defer defer_pat.deinit(allocator);
+    defer defer_pat.deinit();
     var override = PatternList.init(allocator);
-    defer override.deinit(allocator);
+    defer override.deinit();
 
     var entries: std.ArrayList([]const u8) = .empty;
     defer {
@@ -127,7 +127,7 @@ test "directory traversal" {
 
 test "traversal with ignore patterns" {
     const allocator = std.testing.allocator;
-    const test_dir = std.testing.tmpDir(.{});
+    var test_dir = std.testing.tmpDir(.{});
     defer test_dir.cleanup();
 
     {
@@ -140,14 +140,14 @@ test "traversal with ignore patterns" {
     }
 
     var ignore = PatternList.init(allocator);
-    defer ignore.deinit(allocator);
+    defer ignore.deinit();
     try ignore.add("*.o");
     try ignore.add("*.tmp");
 
     var defer_pat = PatternList.init(allocator);
-    defer defer_pat.deinit(allocator);
+    defer defer_pat.deinit();
     var override = PatternList.init(allocator);
-    defer override.deinit(allocator);
+    defer override.deinit();
 
     var entries: std.ArrayList([]const u8) = .empty;
     defer {
