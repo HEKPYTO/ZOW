@@ -51,6 +51,18 @@ fn isTargetDirectory(dir: std.fs.Dir, target: []const u8) bool {
     return true;
 }
 
+fn isTargetDirectoryAbsolute(parent_path: []const u8, target: []const u8) bool {
+    const target_abs = std.fs.path.resolve(std.heap.page_allocator, &[_][]const u8{ parent_path, target }) catch return false;
+    defer std.heap.page_allocator.free(target_abs);
+
+    var target_dir = std.fs.cwd().openDir(target_abs, .{}) catch {
+        const stat = std.fs.cwd().statFile(target_abs) catch return false;
+        return stat.kind == .directory;
+    };
+    target_dir.close();
+    return true;
+}
+
 pub fn createSymlink(target: []const u8, link_path: []const u8) !void {
     if (path_util.isAbsolute(target)) {
         return ZowError.AbsoluteSymlink;
@@ -66,7 +78,7 @@ pub fn createSymlink(target: []const u8, link_path: []const u8) !void {
     };
     defer parent_dir.close();
 
-    const is_dir = isTargetDirectory(parent_dir, target);
+    const is_dir = isTargetDirectoryAbsolute(parent_path, target);
     parent_dir.symLink(target, link_name, .{ .is_directory = is_dir }) catch |err| switch (err) {
         error.PathAlreadyExists => return ZowError.FileExists,
         error.AccessDenied => return ZowError.PermissionDenied,
