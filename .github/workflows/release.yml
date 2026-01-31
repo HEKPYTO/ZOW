@@ -3,82 +3,87 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ZIG_VERSION: "0.15.2"
 
 jobs:
   build:
-    name: Build ${{ matrix.target }}
+    name: Build (${{ matrix.target }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         include:
           - target: x86_64-linux
             archive: tar.gz
-            exe_ext: ""
           - target: aarch64-linux
             archive: tar.gz
-            exe_ext: ""
           - target: x86_64-macos
             archive: tar.gz
-            exe_ext: ""
           - target: aarch64-macos
             archive: tar.gz
-            exe_ext: ""
           - target: x86_64-windows
             archive: zip
-            exe_ext: ".exe"
+            ext: .exe
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Setup Zig
-        uses: goto-bus-stop/setup-zig@v2
+        uses: mlugg/setup-zig@v2
         with:
-          version: 0.15.2
+          version: ${{ env.ZIG_VERSION }}
 
-      - name: Build Artifact
+      - name: Build
         run: zig build -Doptimize=ReleaseFast -Dtarget=${{ matrix.target }}
 
-      - name: Prepare Archive
-        run: |
-          mkdir archive
-          cp zig-out/bin/zow${{ matrix.exe_ext }} archive/
-          cp README.md archive/
-          cp LICENSE archive/
-
-      - name: Create Tarball
+      - name: Package (tar.gz)
         if: matrix.archive == 'tar.gz'
         run: |
-          cd archive
-          tar -czf ../zow-${{ matrix.target }}.tar.gz *
+          mkdir -p dist
+          cp zig-out/bin/zow dist/
+          cp README.md LICENSE dist/
+          tar -czvf zow-${{ matrix.target }}.tar.gz -C dist .
 
-      - name: Create Zip
+      - name: Package (zip)
         if: matrix.archive == 'zip'
         run: |
-          cd archive
-          zip -r ../zow-${{ matrix.target }}.zip *
+          mkdir -p dist
+          cp zig-out/bin/zow${{ matrix.ext }} dist/
+          cp README.md LICENSE dist/
+          cd dist && zip -r ../zow-${{ matrix.target }}.zip .
 
-      - name: Upload Artifact
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: zow-${{ matrix.target }}
           path: zow-${{ matrix.target }}.${{ matrix.archive }}
+          retention-days: 1
 
-  publish:
+  release:
+    name: Publish Release
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
 
-      - name: Create GitHub Release
+      - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           files: artifacts/*
           generate_release_notes: true
-          draft: false
-          prerelease: false

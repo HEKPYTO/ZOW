@@ -6,57 +6,72 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ZIG_VERSION: "0.15.2"
+
 jobs:
   lint:
+    name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: goto-bus-stop/setup-zig@v2
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2
         with:
-          version: 0.15.2
+          version: ${{ env.ZIG_VERSION }}
+
       - name: Check formatting
         run: zig fmt --check src/ build.zig
 
   test:
-    needs: lint
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: goto-bus-stop/setup-zig@v2
-        with:
-          version: 0.15.2
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Enable Symlinks (Windows)
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: ${{ env.ZIG_VERSION }}
+
+      - name: Enable symlinks (Windows)
         if: runner.os == 'Windows'
         shell: powershell
-        run: |
-          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
-          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowAllTrustedApps /t REG_DWORD /d 1 /f
-          git config --global core.symlinks true
+        run: git config --global core.symlinks true
 
-      - name: Run Tests
+      - name: Run tests
         run: zig build test
 
-      - name: Smoke Test (Unix)
+      - name: Build binary
+        run: zig build
+
+      - name: Smoke test (Unix)
         if: runner.os != 'Windows'
-        run: |
-          zig build
-          ./zig-out/bin/zow --help
+        run: ./zig-out/bin/zow --help
 
-      - name: Smoke Test (Windows)
+      - name: Smoke test (Windows)
         if: runner.os == 'Windows'
-        run: |
-          zig build
-          .\zig-out\bin\zow.exe --help
+        run: .\zig-out\bin\zow.exe --help
 
-  build-check:
-    needs: lint
+  cross-compile:
+    name: Cross-compile (${{ matrix.target }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
         target:
           - x86_64-linux
@@ -66,9 +81,13 @@ jobs:
           - x86_64-windows
           - aarch64-windows
     steps:
-      - uses: actions/checkout@v4
-      - uses: goto-bus-stop/setup-zig@v2
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2
         with:
-          version: 0.15.2
-      - name: Cross-Compile Check
+          version: ${{ env.ZIG_VERSION }}
+
+      - name: Build for ${{ matrix.target }}
         run: zig build -Dtarget=${{ matrix.target }}
