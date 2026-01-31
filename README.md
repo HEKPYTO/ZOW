@@ -7,22 +7,22 @@ A high-performance, drop-in replacement for [GNU Stow](https://www.gnu.org/softw
 zow is a symlink farm manager. It manages distinct sets of software/data located in separate directories (e.g., `~/stow/vim`) and makes them appear to be installed in a single directory tree (e.g., `~/`).
 
 **Key Differences from GNU Stow:**
-*   **Speed:** ~70x faster operations.
-*   **Portable:** Single static binary. No Perl dependency.
+*   **Speed:** 2-5x faster operations.
+*   **Portable:** Single static binary (~320KB). No Perl dependency.
 *   **Safe:** Atomic planning phase prevents partial installs on conflict.
 *   **Cross-Platform:** Native support for Linux, macOS, and Windows.
 
 ## Performance
 
-zow is significantly faster than the original Perl implementation, especially on large trees.
+zow is significantly faster than the original Perl implementation.
 
 | Operation (100 files) | GNU Stow | zow | Speedup |
 |-----------------------|----------|-----|---------|
-| Stow                  | 850ms    | 12ms| **70x** |
-| Unstow                | 780ms    | 11ms| **70x** |
-| Restow                | 1,620ms  | 23ms| **70x** |
+| Stow                  | ~29ms    | ~6ms| **5x**  |
+| Unstow                | ~27ms    | ~5ms| **5x**  |
+| Restow                | ~28ms    | ~12ms| **2x** |
 
-*Benchmarks run on MacBook Pro M2, average of 10 runs.*
+*Benchmarks run on Apple M2, average of 10 runs with tree folding enabled.*
 
 ## Installation
 
