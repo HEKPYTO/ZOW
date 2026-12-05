@@ -19,5 +19,7 @@ bench/results/
 *.xml
 *.txt
 
-/*.md
-!/README.md
+docs/
+*.md
+!README.md
+!**/README.md
