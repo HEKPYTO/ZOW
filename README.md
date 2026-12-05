@@ -105,6 +105,16 @@ pub fn main(init: std.process.Init) !void {
 }
 ```
 
+## Documentation
+
+- [src/config](src/config/README.md)
+- [src/core](src/core/README.md)
+- [src/fs](src/fs/README.md)
+- [src/ignore](src/ignore/README.md)
+- [src/util](src/util/README.md)
+- [bench](bench/README.md)
+- [test](test/README.md)
+
 ## License
 
 GNU General Public License v3.0 ([LICENSE](LICENSE))

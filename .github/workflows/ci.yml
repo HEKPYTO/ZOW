@@ -29,6 +29,15 @@ jobs:
 
       - name: Check formatting
         run: zig fmt --check src/ build.zig
+      - name: Check tracked markdown files
+        shell: bash
+        run: |
+          unexpected=$(git ls-files '*.md' | grep -vE '(^|/)README\.md$' || true)
+          if [[ -n "$unexpected" ]]; then
+            echo "Tracked markdown must be README.md files:"
+            echo "$unexpected"
+            exit 1
+          fi
 
   test:
     name: Test (${{ matrix.os }})
