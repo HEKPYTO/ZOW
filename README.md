@@ -20,13 +20,13 @@ zow is significantly faster than the original Perl implementation.
 |-----------------------|----------|-----|---------|
 | Stow                  | ~29ms    | ~6ms| **5x**  |
 | Unstow                | ~27ms    | ~5ms| **5x**  |
-| Restow                | ~28ms    | ~12ms| **2x** |
+| Restow                | ~28ms    | ~12ms| **2x**  |
 
 *Benchmarks run on Apple M2, average of 10 runs with tree folding enabled.*
 
 ## Installation
 
-**Requirements:** [Zig 0.15.2+](https://ziglang.org/download/)
+**Requirements:** [Zig 0.17.1+](https://ziglang.org/download/)
 
 ```bash
 git clone https://github.com/HEKPYTO/zow.git
@@ -93,9 +93,12 @@ Add to `build.zig.zon` and import in your code:
 ```zig
 const zow = @import("zow");
 
-pub fn main() !void {
-    // ... allocator setup ...
-    try zow.stowPackage(allocator, "vim", .{
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.gpa;
+    var threaded: std.Io.Threaded = .init(allocator, .{ .environ = init.minimal.environ });
+    defer threaded.deinit();
+
+    try zow.stowPackage(allocator, threaded.io(), "vim", .{
         .target_dir = "/home/user",
         .stow_dir = "/home/user/dotfiles",
     });

@@ -89,53 +89,53 @@ pub const TaskQueue = struct {
         });
     }
 
-    pub fn execute(self: *TaskQueue, simulate: bool) !void {
+    pub fn execute(self: *TaskQueue, io: std.Io, simulate: bool) !void {
         for (self.tasks.items) |*task| {
             if (simulate) {
                 try self.printTask(task);
                 continue;
             }
 
-            try self.executeTask(task);
+            try self.executeTask(io, task);
         }
     }
 
-    fn executeTask(self: *TaskQueue, task: *Task) !void {
+    fn executeTask(self: *TaskQueue, io: std.Io, task: *Task) !void {
         switch (task.type) {
             .create_link => {
                 if (task.source) |source| {
                     if (self.debug_ctx) |ctx| {
                         ctx.logOperation(.link, task.target);
                     }
-                    try symlink_util.createSymlink(source, task.target);
+                    try symlink_util.createSymlink(io, source, task.target);
                 }
             },
             .remove_link => {
                 if (self.debug_ctx) |ctx| {
                     ctx.logOperation(.unlink, task.target);
                 }
-                try symlink_util.removeSymlink(task.target);
+                try symlink_util.removeSymlink(io, task.target);
             },
             .create_dir => {
-                const cwd = std.fs.cwd();
+                const cwd = std.Io.Dir.cwd();
                 const parent = std.fs.path.dirname(task.target) orelse ".";
-                var parent_dir = try cwd.openDir(parent, .{});
-                defer parent_dir.close();
+                var parent_dir = try std.Io.Dir.openDir(cwd, io, parent, .{});
+                defer parent_dir.close(io);
                 const name = std.fs.path.basename(task.target);
-                try operations.createDirectory(parent_dir, name, self.debug_ctx);
+                try operations.createDirectory(io, parent_dir, name, self.debug_ctx);
             },
             .remove_dir => {
-                const cwd = std.fs.cwd();
+                const cwd = std.Io.Dir.cwd();
                 const parent = std.fs.path.dirname(task.target) orelse ".";
-                var parent_dir = try cwd.openDir(parent, .{});
-                defer parent_dir.close();
+                var parent_dir = try std.Io.Dir.openDir(cwd, io, parent, .{});
+                defer parent_dir.close(io);
                 const name = std.fs.path.basename(task.target);
-                try operations.removeDirectory(parent_dir, name, self.debug_ctx);
+                try operations.removeDirectory(io, parent_dir, name, self.debug_ctx);
             },
             .move_file => {
                 if (task.source) |source| {
-                    const cwd = std.fs.cwd();
-                    try operations.moveFile(cwd, source, task.target, self.debug_ctx);
+                    const cwd = std.Io.Dir.cwd();
+                    try operations.moveFile(io, cwd, source, task.target, self.debug_ctx);
                 }
             },
         }

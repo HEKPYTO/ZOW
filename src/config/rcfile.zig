@@ -1,20 +1,23 @@
 const std = @import("std");
 const Options = @import("options.zig").Options;
 const Parser = @import("parser.zig").Parser;
+const path_util = @import("../fs/path.zig");
 
-pub fn loadRcFiles(allocator: std.mem.Allocator, options: *Options) !void {
+pub fn loadRcFiles(allocator: std.mem.Allocator, io: std.Io, options: *Options) !void {
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
     const arena_alloc = arena.allocator();
 
     var args: std.ArrayList([]const u8) = .empty;
 
-    if (std.process.getEnvVarOwned(arena_alloc, "HOME")) |home| {
-        const home_rc = try std.fs.path.join(arena_alloc, &[_][]const u8{ home, ".stowrc" });
-        try loadRcFile(arena_alloc, home_rc, &args);
-    } else |_| {}
+    if (options.environ_map) |env_map| {
+        if (env_map.get("HOME")) |home| {
+            const home_rc = try std.fs.path.join(arena_alloc, &[_][]const u8{ home, ".stowrc" });
+            try loadRcFile(arena_alloc, io, home_rc, &args, options.environ_map);
+        }
+    }
 
-    try loadRcFile(arena_alloc, ".stowrc", &args);
+    try loadRcFile(arena_alloc, io, ".stowrc", &args, options.environ_map);
 
     if (args.items.len > 0) {
         var parser = Parser.init(allocator, options);
@@ -22,14 +25,14 @@ pub fn loadRcFiles(allocator: std.mem.Allocator, options: *Options) !void {
     }
 }
 
-fn loadRcFile(allocator: std.mem.Allocator, path: []const u8, args: *std.ArrayList([]const u8)) !void {
-    const file = std.fs.cwd().openFile(path, .{}) catch |err| switch (err) {
+fn loadRcFile(allocator: std.mem.Allocator, io: std.Io, path: []const u8, args: *std.ArrayList([]const u8), env_map: ?*const std.process.Environ.Map) !void {
+    const file = std.Io.Dir.openFile(std.Io.Dir.cwd(), io, path, .{}) catch |err| switch (err) {
         error.FileNotFound => return,
         else => return err,
     };
-    defer file.close();
+    defer file.close(io);
 
-    const content = try file.readToEndAlloc(allocator, 1024 * 1024);
+    const content = try path_util.readFileAlloc(allocator, io, file, 1024 * 1024);
     defer allocator.free(content);
 
     var lines = std.mem.splitScalar(u8, content, '\n');
@@ -37,47 +40,45 @@ fn loadRcFile(allocator: std.mem.Allocator, path: []const u8, args: *std.ArrayLi
         const trimmed = std.mem.trim(u8, line, &std.ascii.whitespace);
         if (trimmed.len == 0 or trimmed[0] == '#') continue;
 
-        const expanded = try expandVars(allocator, trimmed);
+        const expanded = try expandVars(allocator, env_map, trimmed);
         try args.append(allocator, expanded);
     }
 }
 
-fn expandVars(allocator: std.mem.Allocator, s: []const u8) ![]const u8 {
+fn expandVars(allocator: std.mem.Allocator, env_map: ?*const std.process.Environ.Map, s: []const u8) ![]const u8 {
     var result: std.ArrayList(u8) = .empty;
     defer result.deinit(allocator);
 
     var i: usize = 0;
     while (i < s.len) {
         if (s[i] == '~' and (i == 0 or s[i - 1] == ' ')) {
-            if (std.process.getEnvVarOwned(allocator, "HOME")) |home| {
-                defer allocator.free(home);
-                try result.appendSlice(allocator, home);
-            } else |_| {
+            const home = if (env_map) |map| map.get("HOME") else null;
+            if (home) |h| {
+                try result.appendSlice(allocator, h);
+            } else {
                 try result.append(allocator, '~');
             }
             i += 1;
         } else if (s[i] == '$') {
             if (i + 1 < s.len and s[i + 1] == '{') {
-                const end = std.mem.indexOfScalarPos(u8, s, i + 2, '}') orelse {
+                const end = std.mem.findScalarPos(u8, s, i + 2, '}') orelse {
                     try result.append(allocator, '$');
                     i += 1;
                     continue;
                 };
                 const var_name = s[i + 2 .. end];
-                if (std.process.getEnvVarOwned(allocator, var_name)) |value| {
-                    defer allocator.free(value);
-                    try result.appendSlice(allocator, value);
-                } else |_| {}
+                if (env_map) |map| {
+                    if (map.get(var_name)) |value| try result.appendSlice(allocator, value);
+                }
                 i = end + 1;
             } else if (i + 1 < s.len) {
                 var end = i + 1;
                 while (end < s.len and (std.ascii.isAlphanumeric(s[end]) or s[end] == '_')) : (end += 1) {}
                 if (end > i + 1) {
                     const var_name = s[i + 1 .. end];
-                    if (std.process.getEnvVarOwned(allocator, var_name)) |value| {
-                        defer allocator.free(value);
-                        try result.appendSlice(allocator, value);
-                    } else |_| {}
+                    if (env_map) |map| {
+                        if (map.get(var_name)) |value| try result.appendSlice(allocator, value);
+                    }
                     i = end;
                 } else {
                     try result.append(allocator, '$');
@@ -99,39 +100,36 @@ fn expandVars(allocator: std.mem.Allocator, s: []const u8) ![]const u8 {
 test "expand home directory" {
     const allocator = std.testing.allocator;
 
-    if (std.process.getEnvVarOwned(allocator, "HOME")) |home| {
-        defer allocator.free(home);
+    var env_map = std.process.Environ.Map.init(allocator);
+    defer env_map.deinit();
+    try env_map.put("HOME", "/home/test");
 
-        const expanded = try expandVars(allocator, "~/foo");
-        defer allocator.free(expanded);
-
-        const expected = try std.fmt.allocPrint(allocator, "{s}/foo", .{home});
-        defer allocator.free(expected);
-
-        try std.testing.expectEqualStrings(expected, expanded);
-    } else |_| {}
+    const expanded = try expandVars(allocator, &env_map, "~/foo");
+    defer allocator.free(expanded);
+    try std.testing.expectEqualStrings("/home/test/foo", expanded);
 }
 
 test "expand environment variables" {
     const allocator = std.testing.allocator;
 
-    try std.process.putEnv("TEST_VAR", "value");
-    defer std.process.unsetEnv("TEST_VAR");
+    var env_map = std.process.Environ.Map.init(allocator);
+    defer env_map.deinit();
+    try env_map.put("TEST_VAR", "value");
 
     {
-        const expanded = try expandVars(allocator, "${TEST_VAR}");
+        const expanded = try expandVars(allocator, &env_map, "${TEST_VAR}");
         defer allocator.free(expanded);
         try std.testing.expectEqualStrings("value", expanded);
     }
 
     {
-        const expanded = try expandVars(allocator, "$TEST_VAR");
+        const expanded = try expandVars(allocator, &env_map, "$TEST_VAR");
         defer allocator.free(expanded);
         try std.testing.expectEqualStrings("value", expanded);
     }
 
     {
-        const expanded = try expandVars(allocator, "prefix_${TEST_VAR}_suffix");
+        const expanded = try expandVars(allocator, &env_map, "prefix_${TEST_VAR}_suffix");
         defer allocator.free(expanded);
         try std.testing.expectEqualStrings("prefix_value_suffix", expanded);
     }
@@ -140,7 +138,7 @@ test "expand environment variables" {
 test "no expansion for missing vars" {
     const allocator = std.testing.allocator;
 
-    const expanded = try expandVars(allocator, "${NONEXISTENT_VAR}");
+    const expanded = try expandVars(allocator, null, "${NONEXISTENT_VAR}");
     defer allocator.free(expanded);
     try std.testing.expectEqualStrings("", expanded);
 }

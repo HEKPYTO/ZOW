@@ -9,11 +9,11 @@ pub const VerbosityLevel = enum(u8) {
     ignore_lists = 5,
 
     pub fn fromInt(level: u8) VerbosityLevel {
-        return @enumFromInt(@min(level, 5));
+        return @fromBackingInt(@intCast(@min(level, 5)));
     }
 
     pub fn toInt(self: VerbosityLevel) u8 {
-        return @intFromEnum(self);
+        return @backingInt(self);
     }
 };
 
