@@ -28,7 +28,7 @@ pub const StowEngine = struct {
     force_traverse: bool,
     fold_candidates: std.ArrayList([]const u8),
 
-    pub fn init(allocator: std.mem.Allocator, options: *const Options) !StowEngine {
+    pub fn init(allocator: std.mem.Allocator, io: std.Io, options: *const Options) !StowEngine {
         var self = StowEngine{
             .allocator = allocator,
             .force_traverse = false,
@@ -46,12 +46,12 @@ pub const StowEngine = struct {
 
         self.tasks = TaskQueue.init(allocator, &self.debug_ctx);
 
-        const stow_dir = try options.getStowDir();
+        const stow_dir = try options.getStowDir(io);
         defer if (options.stow_dir == null) allocator.free(stow_dir);
         self.stow_dir_path = try allocator.dupe(u8, stow_dir);
         errdefer allocator.free(self.stow_dir_path);
 
-        const target_dir = try options.getTargetDir();
+        const target_dir = try options.getTargetDir(io);
         defer if (options.target_dir == null) allocator.free(target_dir);
         self.target_dir_path = try allocator.dupe(u8, target_dir);
         errdefer allocator.free(self.target_dir_path);
@@ -83,15 +83,15 @@ pub const StowEngine = struct {
         self.allocator.free(self.target_dir_path);
     }
 
-    pub fn execute(self: *StowEngine) !void {
-        var stow_dir = try std.fs.cwd().openDir(self.stow_dir_path, .{});
-        defer stow_dir.close();
+    pub fn execute(self: *StowEngine, io: std.Io) !void {
+        var stow_dir = try std.Io.Dir.openDir(std.Io.Dir.cwd(), io, self.stow_dir_path, .{});
+        defer stow_dir.close(io);
 
-        var target_dir = try std.fs.cwd().openDir(self.target_dir_path, .{});
-        defer target_dir.close();
+        var target_dir = try std.Io.Dir.openDir(std.Io.Dir.cwd(), io, self.target_dir_path, .{});
+        defer target_dir.close(io);
 
         for (self.options.packages.items) |pkg_action| {
-            try self.processPackage(stow_dir, target_dir, pkg_action);
+            try self.processPackage(io, stow_dir, target_dir, pkg_action);
         }
 
         if (self.conflicts.hasConflicts()) {
@@ -99,28 +99,29 @@ pub const StowEngine = struct {
             return ZowError.ConflictDetected;
         }
 
-        try self.tasks.execute(self.options.simulate);
+        try self.tasks.execute(io, self.options.simulate);
         self.tasks.clear();
 
         if (self.fold_candidates.items.len > 0) {
-            try self.processFoldCandidates();
-            try self.tasks.execute(self.options.simulate);
+            try self.processFoldCandidates(io);
+            try self.tasks.execute(io, self.options.simulate);
             self.tasks.clear();
         }
     }
 
     fn processPackage(
         self: *StowEngine,
-        stow_dir: std.fs.Dir,
-        target_dir: std.fs.Dir,
+        io: std.Io,
+        stow_dir: std.Io.Dir,
+        target_dir: std.Io.Dir,
         pkg_action: PackageAction,
     ) !void {
         self.debug_ctx.logTrace("Processing package: {s} ({s})", .{ pkg_action.name, @tagName(pkg_action.action) });
 
         switch (pkg_action.action) {
-            .stow => try self.stowPackage(stow_dir, target_dir, pkg_action.name),
+            .stow => try self.stowPackage(io, stow_dir, target_dir, pkg_action.name),
             .unstow => {
-                try self.unstowPackage(stow_dir, target_dir, pkg_action.name);
+                try self.unstowPackage(io, stow_dir, target_dir, pkg_action.name);
             },
             .restow => {
                 for (self.fold_candidates.items) |path| {
@@ -128,14 +129,14 @@ pub const StowEngine = struct {
                 }
                 self.fold_candidates.clearRetainingCapacity();
 
-                try self.unstowPackage(stow_dir, target_dir, pkg_action.name);
+                try self.unstowPackage(io, stow_dir, target_dir, pkg_action.name);
                 if (!self.conflicts.hasConflicts()) {
-                    try self.tasks.execute(self.options.simulate);
+                    try self.tasks.execute(io, self.options.simulate);
                     self.tasks.clear();
 
                     self.force_traverse = true;
                     defer self.force_traverse = false;
-                    try self.stowPackage(stow_dir, target_dir, pkg_action.name);
+                    try self.stowPackage(io, stow_dir, target_dir, pkg_action.name);
                 }
             },
         }
@@ -143,29 +144,31 @@ pub const StowEngine = struct {
 
     fn stowPackage(
         self: *StowEngine,
-        stow_dir: std.fs.Dir,
-        target_dir: std.fs.Dir,
+        io: std.Io,
+        stow_dir: std.Io.Dir,
+        target_dir: std.Io.Dir,
         package_name: []const u8,
     ) !void {
-        var pkg_dir = stow_dir.openDir(package_name, .{ .iterate = true }) catch |err| switch (err) {
+        var pkg_dir = std.Io.Dir.openDir(stow_dir, io, package_name, .{ .iterate = true }) catch |err| switch (err) {
             error.FileNotFound => return ZowError.FileNotFound,
             else => return err,
         };
-        defer pkg_dir.close();
+        defer pkg_dir.close(io);
 
-        try self.stowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+        try self.stowContents(io, stow_dir, target_dir, pkg_dir, package_name, "");
     }
 
     fn stowContents(
         self: *StowEngine,
-        stow_dir: std.fs.Dir,
-        target_dir: std.fs.Dir,
-        pkg_dir: std.fs.Dir,
+        io: std.Io,
+        stow_dir: std.Io.Dir,
+        target_dir: std.Io.Dir,
+        pkg_dir: std.Io.Dir,
         package_name: []const u8,
         rel_path: []const u8,
     ) anyerror!void {
-        var it = pkg_dir.iterate();
-        while (try it.next()) |entry| {
+        var it = std.Io.Dir.iterate(pkg_dir);
+        while (try it.next(io)) |entry| {
             if (self.shouldIgnore(entry.name)) continue;
 
             const pkg_path = if (rel_path.len > 0)
@@ -174,34 +177,35 @@ pub const StowEngine = struct {
                 try self.allocator.dupe(u8, entry.name);
             defer self.allocator.free(pkg_path);
 
-            try self.stowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+            try self.stowNode(io, stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
         }
     }
 
     fn stowNode(
         self: *StowEngine,
-        stow_dir: std.fs.Dir,
-        target_dir: std.fs.Dir,
-        pkg_dir: std.fs.Dir,
+        io: std.Io,
+        stow_dir: std.Io.Dir,
+        target_dir: std.Io.Dir,
+        pkg_dir: std.Io.Dir,
         package_name: []const u8,
         pkg_path: []const u8,
         node_name: []const u8,
     ) anyerror!void {
         self.debug_ctx.logTrace("stow_node: {s}", .{pkg_path});
 
-        const pkg_is_dir = operations.isDirectory(pkg_dir, node_name);
+        const pkg_is_dir = operations.isDirectory(io, pkg_dir, node_name);
         if (pkg_is_dir) {
-            var check_dir = try pkg_dir.openDir(node_name, .{ .iterate = true });
-            defer check_dir.close();
-            var it = check_dir.iterate();
-            const first = try it.next();
+            var check_dir = try std.Io.Dir.openDir(pkg_dir, io, node_name, .{ .iterate = true });
+            defer check_dir.close(io);
+            var it = std.Io.Dir.iterate(check_dir);
+            const first = try it.next(io);
             if (first == null) {
                 self.debug_ctx.logException("skipping empty directory: {s}", .{pkg_path});
                 return;
             }
         }
 
-        const target_exists = operations.exists(target_dir, node_name);
+        const target_exists = operations.exists(io, target_dir, node_name);
 
         if (!target_exists) {
             if ((self.force_traverse or self.options.no_folding) and pkg_is_dir) {
@@ -210,14 +214,14 @@ pub const StowEngine = struct {
 
                 try self.tasks.addCreateDir(target_full);
 
-                var sub_pkg_dir = try pkg_dir.openDir(node_name, .{ .iterate = true });
-                defer sub_pkg_dir.close();
+                var sub_pkg_dir = try std.Io.Dir.openDir(pkg_dir, io, node_name, .{ .iterate = true });
+                defer sub_pkg_dir.close(io);
 
-                std.fs.cwd().makePath(target_full) catch {};
-                var sub_target_dir = try std.fs.cwd().openDir(target_full, .{});
-                defer sub_target_dir.close();
+                std.Io.Dir.createDirPath(std.Io.Dir.cwd(), io, target_full) catch {};
+                var sub_target_dir = try std.Io.Dir.openDir(std.Io.Dir.cwd(), io, target_full, .{});
+                defer sub_target_dir.close(io);
 
-                try self.stowContents(stow_dir, sub_target_dir, sub_pkg_dir, package_name, pkg_path);
+                try self.stowContents(io, stow_dir, sub_target_dir, sub_pkg_dir, package_name, pkg_path);
                 return;
             }
 
@@ -231,23 +235,23 @@ pub const StowEngine = struct {
             return;
         }
 
-        const target_type = try operations.getFileType(target_dir, node_name);
+        const target_type = try operations.getFileType(io, target_dir, node_name);
 
         if (target_type == .symlink) {
-            try self.handleExistingLink(stow_dir, target_dir, pkg_dir, package_name, pkg_path, node_name);
+            try self.handleExistingLink(io, stow_dir, target_dir, pkg_dir, package_name, pkg_path, node_name);
         } else if (target_type == .directory) {
             if (!pkg_is_dir) {
                 try self.conflicts.addTypeMismatch(pkg_path, false);
                 return;
             }
 
-            var sub_pkg_dir = try pkg_dir.openDir(node_name, .{ .iterate = true });
-            defer sub_pkg_dir.close();
+            var sub_pkg_dir = try std.Io.Dir.openDir(pkg_dir, io, node_name, .{ .iterate = true });
+            defer sub_pkg_dir.close(io);
 
-            var sub_target_dir = try target_dir.openDir(node_name, .{});
-            defer sub_target_dir.close();
+            var sub_target_dir = try std.Io.Dir.openDir(target_dir, io, node_name, .{});
+            defer sub_target_dir.close(io);
 
-            try self.stowContents(stow_dir, sub_target_dir, sub_pkg_dir, package_name, pkg_path);
+            try self.stowContents(io, stow_dir, sub_target_dir, sub_pkg_dir, package_name, pkg_path);
         } else {
             try self.conflicts.addTargetExists(pkg_path, pkg_path);
         }
@@ -255,15 +259,17 @@ pub const StowEngine = struct {
 
     fn handleExistingLink(
         self: *StowEngine,
-        stow_dir: std.fs.Dir,
-        target_dir: std.fs.Dir,
-        pkg_dir: std.fs.Dir,
+        io: std.Io,
+        stow_dir: std.Io.Dir,
+        target_dir: std.Io.Dir,
+        pkg_dir: std.Io.Dir,
         package_name: []const u8,
         pkg_path: []const u8,
         node_name: []const u8,
     ) !void {
         const owned = try ownership.linkOwnedByPackage(
             self.allocator,
+            io,
             target_dir,
             node_name,
             self.stow_dir_path,
@@ -277,15 +283,16 @@ pub const StowEngine = struct {
 
         const owned_by_stow = try ownership.linkOwnedByStow(
             self.allocator,
+            io,
             target_dir,
             node_name,
             self.stow_dir_path,
         );
 
         if (owned_by_stow) {
-            try self.unfoldAndStow(stow_dir, target_dir, pkg_dir, package_name, pkg_path, node_name);
+            try self.unfoldAndStow(io, stow_dir, target_dir, pkg_dir, package_name, pkg_path, node_name);
         } else {
-            const link_target = try symlink_util.readLink(self.allocator, target_dir, node_name);
+            const link_target = try symlink_util.readLink(self.allocator, io, target_dir, node_name);
             defer self.allocator.free(link_target);
             try self.conflicts.addNotOwned(pkg_path, link_target);
         }
@@ -293,15 +300,17 @@ pub const StowEngine = struct {
 
     fn unfoldAndStow(
         self: *StowEngine,
-        stow_dir: std.fs.Dir,
-        target_dir: std.fs.Dir,
-        pkg_dir: std.fs.Dir,
+        io: std.Io,
+        stow_dir: std.Io.Dir,
+        target_dir: std.Io.Dir,
+        pkg_dir: std.Io.Dir,
         package_name: []const u8,
         pkg_path: []const u8,
         node_name: []const u8,
     ) !void {
         const old_pkg_name = try ownership.getPackageFromLink(
             self.allocator,
+            io,
             target_dir,
             node_name,
             self.stow_dir_path,
@@ -313,71 +322,73 @@ pub const StowEngine = struct {
 
         if (!self.options.simulate) {
             self.debug_ctx.logOperation(.unlink, target_full);
-            try symlink_util.removeSymlink(target_full);
+            try symlink_util.removeSymlink(io, target_full);
 
             const parent_path = path_util.dirname(target_full);
-            var parent_dir = try std.fs.cwd().openDir(parent_path, .{});
-            defer parent_dir.close();
+            var parent_dir = try std.Io.Dir.openDir(std.Io.Dir.cwd(), io, parent_path, .{});
+            defer parent_dir.close(io);
             const basename = std.fs.path.basename(target_full);
-            try operations.createDirectory(parent_dir, basename, &self.debug_ctx);
+            try operations.createDirectory(io, parent_dir, basename, &self.debug_ctx);
         }
 
-        var sub_target_dir = try std.fs.cwd().openDir(target_full, .{});
-        defer sub_target_dir.close();
+        var sub_target_dir = try std.Io.Dir.openDir(std.Io.Dir.cwd(), io, target_full, .{});
+        defer sub_target_dir.close(io);
 
         const old_force_traverse = self.force_traverse;
         self.force_traverse = true;
         defer self.force_traverse = old_force_traverse;
 
         if (old_pkg_name) |old_pkg| {
-            var old_pkg_dir = stow_dir.openDir(old_pkg, .{}) catch |err| {
+            var old_pkg_dir = std.Io.Dir.openDir(stow_dir, io, old_pkg, .{}) catch |err| {
                 self.debug_ctx.logException("cannot open old package {s}: {}", .{ old_pkg, err });
                 return;
             };
-            defer old_pkg_dir.close();
+            defer old_pkg_dir.close(io);
 
-            var old_sub_dir = old_pkg_dir.openDir(node_name, .{ .iterate = true }) catch |err| {
+            var old_sub_dir = std.Io.Dir.openDir(old_pkg_dir, io, node_name, .{ .iterate = true }) catch |err| {
                 self.debug_ctx.logException("cannot open old package subdir: {}", .{err});
                 return;
             };
-            defer old_sub_dir.close();
+            defer old_sub_dir.close(io);
 
-            try self.stowContents(stow_dir, sub_target_dir, old_sub_dir, old_pkg, pkg_path);
-            try self.tasks.execute(self.options.simulate);
+            try self.stowContents(io, stow_dir, sub_target_dir, old_sub_dir, old_pkg, pkg_path);
+            try self.tasks.execute(io, self.options.simulate);
             self.tasks.clear();
         }
 
-        var sub_pkg_dir = try pkg_dir.openDir(node_name, .{ .iterate = true });
-        defer sub_pkg_dir.close();
+        var sub_pkg_dir = try std.Io.Dir.openDir(pkg_dir, io, node_name, .{ .iterate = true });
+        defer sub_pkg_dir.close(io);
 
-        try self.stowContents(stow_dir, sub_target_dir, sub_pkg_dir, package_name, pkg_path);
+        try self.stowContents(io, stow_dir, sub_target_dir, sub_pkg_dir, package_name, pkg_path);
     }
 
     fn unstowPackage(
         self: *StowEngine,
-        stow_dir: std.fs.Dir,
-        target_dir: std.fs.Dir,
+        io: std.Io,
+        stow_dir: std.Io.Dir,
+        target_dir: std.Io.Dir,
         package_name: []const u8,
     ) !void {
-        var pkg_dir = stow_dir.openDir(package_name, .{ .iterate = true }) catch |err| switch (err) {
+        var pkg_dir = std.Io.Dir.openDir(stow_dir, io, package_name, .{ .iterate = true }) catch |err| switch (err) {
             error.FileNotFound => return ZowError.FileNotFound,
             else => return err,
         };
-        defer pkg_dir.close();
+        defer pkg_dir.close(io);
 
-        try self.unstowContents(stow_dir, target_dir, pkg_dir, package_name, "");
+        try self.unstowContents(io, stow_dir, target_dir, pkg_dir, package_name, "");
     }
 
     fn unstowContents(
         self: *StowEngine,
-        stow_dir: std.fs.Dir,
-        target_dir: std.fs.Dir,
-        pkg_dir: std.fs.Dir,
+        io: std.Io,
+        stow_dir: std.Io.Dir,
+        target_dir: std.Io.Dir,
+        pkg_dir: std.Io.Dir,
         package_name: []const u8,
         rel_path: []const u8,
     ) anyerror!void {
-        var it = pkg_dir.iterate();
-        while (try it.next()) |entry| {
+        var it = std.Io.Dir.iterate(pkg_dir);
+        while (try it.next(io)) |entry| {
             if (self.shouldIgnore(entry.name)) continue;
 
             const pkg_path = if (rel_path.len > 0)
@@ -386,7 +397,7 @@ pub const StowEngine = struct {
                 try self.allocator.dupe(u8, entry.name);
             defer self.allocator.free(pkg_path);
 
-            try self.unstowNode(stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
+            try self.unstowNode(io, stow_dir, target_dir, pkg_dir, package_name, pkg_path, entry.name);
         }
 
         if (rel_path.len > 0 and !self.options.no_folding) {
@@ -397,26 +408,28 @@ pub const StowEngine = struct {
 
     fn unstowNode(
         self: *StowEngine,
-        stow_dir: std.fs.Dir,
-        target_dir: std.fs.Dir,
-        pkg_dir: std.fs.Dir,
+        io: std.Io,
+        stow_dir: std.Io.Dir,
+        target_dir: std.Io.Dir,
+        pkg_dir: std.Io.Dir,
         package_name: []const u8,
         pkg_path: []const u8,
         node_name: []const u8,
     ) anyerror!void {
         self.debug_ctx.logTrace("unstow_node: {s}", .{pkg_path});
 
-        const target_exists = operations.exists(target_dir, node_name);
+        const target_exists = operations.exists(io, target_dir, node_name);
         if (!target_exists) {
             self.debug_ctx.logException("not stowed: {s}", .{pkg_path});
             return;
         }
 
-        const target_type = try operations.getFileType(target_dir, node_name);
+        const target_type = try operations.getFileType(io, target_dir, node_name);
 
         if (target_type == .symlink) {
             const owned = try ownership.linkOwnedByPackage(
                 self.allocator,
+                io,
                 target_dir,
                 node_name,
                 self.stow_dir_path,
@@ -431,21 +444,21 @@ pub const StowEngine = struct {
                 self.debug_ctx.logException("not owned by package: {s}", .{pkg_path});
             }
         } else if (target_type == .directory) {
-            const pkg_is_dir = operations.isDirectory(pkg_dir, node_name);
+            const pkg_is_dir = operations.isDirectory(io, pkg_dir, node_name);
             if (!pkg_is_dir) {
                 try self.conflicts.addTypeMismatch(pkg_path, false);
                 return;
             }
 
-            var sub_pkg_dir = try pkg_dir.openDir(node_name, .{ .iterate = true });
-            defer sub_pkg_dir.close();
+            var sub_pkg_dir = try std.Io.Dir.openDir(pkg_dir, io, node_name, .{ .iterate = true });
+            defer sub_pkg_dir.close(io);
 
-            var sub_target_dir = try target_dir.openDir(node_name, .{});
-            defer sub_target_dir.close();
+            var sub_target_dir = try std.Io.Dir.openDir(target_dir, io, node_name, .{});
+            defer sub_target_dir.close(io);
 
-            try self.unstowContents(stow_dir, sub_target_dir, sub_pkg_dir, package_name, pkg_path);
+            try self.unstowContents(io, stow_dir, sub_target_dir, sub_pkg_dir, package_name, pkg_path);
 
-            const is_empty = try operations.isEmpty(target_dir, node_name);
+            const is_empty = try operations.isEmpty(io, target_dir, node_name);
             if (is_empty) {
                 const target_full = try std.fs.path.join(self.allocator, &[_][]const u8{ self.target_dir_path, pkg_path });
                 defer self.allocator.free(target_full);
@@ -454,9 +467,10 @@ pub const StowEngine = struct {
         }
     }
 
-    fn attemptFold(self: *StowEngine, target_dir: std.fs.Dir, dir_path: []const u8) !void {
+    fn attemptFold(self: *StowEngine, io: std.Io, target_dir: std.Io.Dir, dir_path: []const u8) !void {
         const can_fold = try tree.canFold(
             self.allocator,
+            io,
             target_dir,
             dir_path,
             self.stow_dir_path,
@@ -464,18 +478,18 @@ pub const StowEngine = struct {
         );
 
         if (can_fold) {
-            var result = try tree.isFoldable(self.allocator, target_dir, dir_path, self.stow_dir_path);
+            var result = try tree.isFoldable(self.allocator, io, target_dir, dir_path, self.stow_dir_path);
             defer result.deinit(self.allocator);
 
             if (result.foldable and result.target != null) {
                 const target_full = try std.fs.path.join(self.allocator, &[_][]const u8{ self.target_dir_path, dir_path });
                 defer self.allocator.free(target_full);
 
-                var dir_to_fold = try target_dir.openDir(dir_path, .{ .iterate = true });
-                defer dir_to_fold.close();
+                var dir_to_fold = try std.Io.Dir.openDir(target_dir, io, dir_path, .{ .iterate = true });
+                defer dir_to_fold.close(io);
 
-                var it = dir_to_fold.iterate();
-                while (try it.next()) |entry| {
+                var it = std.Io.Dir.iterate(dir_to_fold);
+                while (try it.next(io)) |entry| {
                     const entry_full = try std.fs.path.join(self.allocator, &[_][]const u8{ target_full, entry.name });
                     defer self.allocator.free(entry_full);
                     try self.tasks.addRemoveLink(entry_full);
@@ -508,12 +522,12 @@ pub const StowEngine = struct {
         return path_util.relative(self.allocator, target_parent, full_pkg_path);
     }
 
-    fn processFoldCandidates(self: *StowEngine) !void {
-        var target_cwd = try std.fs.cwd().openDir(self.target_dir_path, .{});
-        defer target_cwd.close();
+    fn processFoldCandidates(self: *StowEngine, io: std.Io) !void {
+        var target_cwd = try std.Io.Dir.openDir(std.Io.Dir.cwd(), io, self.target_dir_path, .{});
+        defer target_cwd.close(io);
 
         for (self.fold_candidates.items) |dir_path| {
-            try self.attemptFold(target_cwd, dir_path);
+            try self.attemptFold(io, target_cwd, dir_path);
         }
 
         for (self.fold_candidates.items) |path| {
@@ -531,12 +545,16 @@ pub const StowEngine = struct {
 };
 
 test "stow engine initialization" {
+    var threaded: std.Io.Threaded = .init(std.testing.allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
     const allocator = std.testing.allocator;
 
     var options = Options.init(allocator);
     defer options.deinit();
 
-    var engine = try StowEngine.init(allocator, &options);
+    var engine = try StowEngine.init(allocator, io, &options);
     defer engine.deinit();
 
     try std.testing.expect(!engine.conflicts.hasConflicts());

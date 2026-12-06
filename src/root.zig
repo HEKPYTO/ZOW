@@ -5,6 +5,9 @@ pub const Action = @import("config/options.zig").Action;
 pub const StowEngine = @import("core/stow.zig").StowEngine;
 pub const VerbosityLevel = @import("util/debug.zig").VerbosityLevel;
 pub const ZowError = @import("util/error.zig").ZowError;
+const path_util = @import("fs/path.zig");
+pub const realpathAlloc = path_util.realpathAlloc;
+pub const currentPathAlloc = path_util.currentPathAlloc;
 
 const Parser = @import("config/parser.zig").Parser;
 const rcfile = @import("config/rcfile.zig");
@@ -19,7 +22,7 @@ pub const StowOptions = struct {
     adopt: bool = false,
 };
 
-pub fn stowPackage(allocator: std.mem.Allocator, package_name: []const u8, opts: StowOptions) !void {
+pub fn stowPackage(allocator: std.mem.Allocator, io: std.Io, package_name: []const u8, opts: StowOptions) !void {
     var options = Options.init(allocator);
     defer options.deinit();
 
@@ -32,13 +35,13 @@ pub fn stowPackage(allocator: std.mem.Allocator, package_name: []const u8, opts:
 
     try options.addPackage(.stow, package_name);
 
-    var engine = try StowEngine.init(allocator, &options);
+    var engine = try StowEngine.init(allocator, io, &options);
     defer engine.deinit();
 
-    try engine.execute();
+    try engine.execute(io);
 }
 
-pub fn unstowPackage(allocator: std.mem.Allocator, package_name: []const u8, opts: StowOptions) !void {
+pub fn unstowPackage(allocator: std.mem.Allocator, io: std.Io, package_name: []const u8, opts: StowOptions) !void {
     var options = Options.init(allocator);
     defer options.deinit();
 
@@ -50,13 +53,13 @@ pub fn unstowPackage(allocator: std.mem.Allocator, package_name: []const u8, opt
 
     try options.addPackage(.unstow, package_name);
 
-    var engine = try StowEngine.init(allocator, &options);
+    var engine = try StowEngine.init(allocator, io, &options);
     defer engine.deinit();
 
-    try engine.execute();
+    try engine.execute(io);
 }
 
-pub fn restowPackage(allocator: std.mem.Allocator, package_name: []const u8, opts: StowOptions) !void {
+pub fn restowPackage(allocator: std.mem.Allocator, io: std.Io, package_name: []const u8, opts: StowOptions) !void {
     var options = Options.init(allocator);
     defer options.deinit();
 
@@ -68,17 +71,18 @@ pub fn restowPackage(allocator: std.mem.Allocator, package_name: []const u8, opt
 
     try options.addPackage(.restow, package_name);
 
-    var engine = try StowEngine.init(allocator, &options);
+    var engine = try StowEngine.init(allocator, io, &options);
     defer engine.deinit();
 
-    try engine.execute();
+    try engine.execute(io);
 }
 
-pub fn runCli(allocator: std.mem.Allocator, args: []const []const u8) !void {
+pub fn runCli(allocator: std.mem.Allocator, io: std.Io, env_map: *const std.process.Environ.Map, args: []const []const u8) !void {
     var options = Options.init(allocator);
+    options.environ_map = env_map;
     defer options.deinit();
 
-    try rcfile.loadRcFiles(allocator, &options);
+    try rcfile.loadRcFiles(allocator, io, &options);
 
     var parser = Parser.init(allocator, &options);
     parser.parse(args) catch |err| {
@@ -91,12 +95,12 @@ pub fn runCli(allocator: std.mem.Allocator, args: []const []const u8) !void {
         std.process.exit(1);
     }
 
-    var engine = StowEngine.init(allocator, &options) catch |err| {
+    var engine = StowEngine.init(allocator, io, &options) catch |err| {
         error_util.fatalError(err, "failed to initialize stow engine", .{});
     };
     defer engine.deinit();
 
-    engine.execute() catch |err| {
+    engine.execute(io) catch |err| {
         if (err == error.ConflictDetected) {
             std.process.exit(1);
         }
@@ -105,25 +109,29 @@ pub fn runCli(allocator: std.mem.Allocator, args: []const []const u8) !void {
 }
 
 test "library API stow package" {
+    var threaded: std.Io.Threaded = .init(std.testing.allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+
     const allocator = std.testing.allocator;
     var test_dir = std.testing.tmpDir(.{});
     defer test_dir.cleanup();
 
-    try test_dir.dir.makeDir("stow");
-    try test_dir.dir.makeDir("stow/testpkg");
-    try test_dir.dir.makeDir("stow/testpkg/bin");
+    try std.Io.Dir.createDir(test_dir.dir, io, "stow", .default_dir);
+    try std.Io.Dir.createDir(test_dir.dir, io, "stow/testpkg", .default_dir);
+    try std.Io.Dir.createDir(test_dir.dir, io, "stow/testpkg/bin", .default_dir);
     {
-        var bin = try test_dir.dir.openDir("stow/testpkg/bin", .{});
-        defer bin.close();
-        const f = try bin.createFile("testapp", .{});
-        f.close();
+        var bin = try std.Io.Dir.openDir(test_dir.dir, io, "stow/testpkg/bin", .{});
+        defer bin.close(io);
+        const f = try std.Io.Dir.createFile(bin, io, "testapp", .{});
+        f.close(io);
     }
 
-    try test_dir.dir.makeDir("target");
+    try std.Io.Dir.createDir(test_dir.dir, io, "target", .default_dir);
 
-    const stow_path = try test_dir.dir.realpathAlloc(allocator, "stow");
+    const stow_path = try path_util.realpathAlloc(allocator, io, test_dir.dir, "stow");
     defer allocator.free(stow_path);
-    const target_path = try test_dir.dir.realpathAlloc(allocator, "target");
+    const target_path = try path_util.realpathAlloc(allocator, io, test_dir.dir, "target");
     defer allocator.free(target_path);
 
     const opts = StowOptions{
@@ -132,5 +140,5 @@ test "library API stow package" {
         .simulate = true,
     };
 
-    try stowPackage(allocator, "testpkg", opts);
+    try stowPackage(allocator, io, "testpkg", opts);
 }

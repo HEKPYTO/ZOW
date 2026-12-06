@@ -58,8 +58,7 @@ pub const ConflictList = struct {
     }
 
     pub fn addTargetExists(self: *ConflictList, path: []const u8, existing: []const u8) !void {
-        const msg = try std.fmt.allocPrint(
-            self.allocator,
+        const msg = try self.allocator.print(
             "target exists and is not a symlink: {s}",
             .{existing},
         );
@@ -68,8 +67,7 @@ pub const ConflictList = struct {
     }
 
     pub fn addDifferentLink(self: *ConflictList, path: []const u8, current: []const u8, wanted: []const u8) !void {
-        const msg = try std.fmt.allocPrint(
-            self.allocator,
+        const msg = try self.allocator.print(
             "existing link points to {s}, want {s}",
             .{ current, wanted },
         );
@@ -86,8 +84,7 @@ pub const ConflictList = struct {
     }
 
     pub fn addNotOwned(self: *ConflictList, path: []const u8, target: []const u8) !void {
-        const msg = try std.fmt.allocPrint(
-            self.allocator,
+        const msg = try self.allocator.print(
             "link not owned by stow: points to {s}",
             .{target},
         );
@@ -140,8 +137,8 @@ test "conflict message formatting" {
     defer conflicts.deinit();
 
     try conflicts.addTypeMismatch("test/path", true);
-    try std.testing.expect(std.mem.indexOf(u8, conflicts.conflicts.items[0].message, "cannot stow directory over file") != null);
+    try std.testing.expect(std.mem.find(u8, conflicts.conflicts.items[0].message, "cannot stow directory over file") != null);
 
     try conflicts.addAbsoluteLink("abs/link");
-    try std.testing.expect(std.mem.indexOf(u8, conflicts.conflicts.items[1].message, "absolute symlinks") != null);
+    try std.testing.expect(std.mem.find(u8, conflicts.conflicts.items[1].message, "absolute symlinks") != null);
 }

@@ -23,6 +23,7 @@ pub const PackageAction = struct {
 pub const Options = struct {
     allocator: std.mem.Allocator,
     stow_dir: ?[]const u8 = null,
+    environ_map: ?*const std.process.Environ.Map = null,
     target_dir: ?[]const u8 = null,
     verbosity: debug.VerbosityLevel = .silent,
     simulate: bool = false,
@@ -104,17 +105,17 @@ pub const Options = struct {
         self.target_dir = try self.allocator.dupe(u8, dir);
     }
 
-    pub fn getStowDir(self: *const Options) ![]const u8 {
+    pub fn getStowDir(self: *const Options, io: std.Io) ![]const u8 {
         if (self.stow_dir) |dir| return dir;
-        if (std.process.getEnvVarOwned(self.allocator, "STOW_DIR")) |dir| {
-            return dir;
-        } else |_| {}
-        return try std.process.getCwdAlloc(self.allocator);
+        if (self.environ_map) |env_map| {
+            if (env_map.get("STOW_DIR")) |dir| return try self.allocator.dupe(u8, dir);
+        }
+        return @import("../fs/path.zig").currentPathAlloc(self.allocator, io);
     }
 
-    pub fn getTargetDir(self: *const Options) ![]const u8 {
+    pub fn getTargetDir(self: *const Options, io: std.Io) ![]const u8 {
         if (self.target_dir) |dir| return dir;
-        const stow_dir = try self.getStowDir();
+        const stow_dir = try self.getStowDir(io);
         defer if (self.stow_dir == null) self.allocator.free(stow_dir);
         const path = @import("../fs/path.zig");
         return try self.allocator.dupe(u8, path.parent(stow_dir));

@@ -5,6 +5,10 @@ const mem = std.mem;
 pub const sep = std.fs.path.sep;
 pub const sep_str = std.fs.path.sep_str;
 
+pub fn readFileAlloc(allocator: mem.Allocator, io: std.Io, file: std.Io.File, max_bytes: usize) ![]u8 {
+    var reader = file.reader(io, &.{});
+    return reader.interface.allocRemaining(allocator, .limited(max_bytes));
+}
 const is_windows = builtin.os.tag == .windows;
 
 pub fn isAbsolute(path: []const u8) bool {
@@ -209,8 +213,20 @@ pub fn relative(allocator: mem.Allocator, from: []const u8, to: []const u8) ![]u
     return result.toOwnedSlice(allocator);
 }
 
-pub fn canonicalize(allocator: mem.Allocator, path: []const u8) ![]u8 {
-    const cwd = try std.process.getCwdAlloc(allocator);
+pub fn currentPathAlloc(allocator: mem.Allocator, io: std.Io) ![]u8 {
+    var buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const len = try std.process.currentPath(io, &buf);
+    return allocator.dupe(u8, buf[0..len]);
+}
+
+pub fn realpathAlloc(allocator: mem.Allocator, io: std.Io, dir: std.Io.Dir, sub_path: []const u8) ![]u8 {
+    var buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const len = try std.Io.Dir.realPathFile(dir, io, sub_path, &buf);
+    return allocator.dupe(u8, buf[0..len]);
+}
+
+pub fn canonicalize(allocator: mem.Allocator, io: std.Io, path: []const u8) ![]u8 {
+    const cwd = try currentPathAlloc(allocator, io);
     defer allocator.free(cwd);
 
     if (isAbsolute(path)) {

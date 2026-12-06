@@ -31,7 +31,7 @@ pub const ZowError = error{
     AbsoluteSymlink,
 };
 
-pub const AllErrors = ZowError || std.mem.Allocator.Error || std.fs.File.OpenError || std.fs.File.ReadError || std.fs.File.WriteError || std.fs.Dir.MakeError || std.fs.Dir.DeleteDirError || std.fs.Dir.DeleteFileError || std.posix.SymLinkError || std.posix.ReadLinkError || std.posix.RealPathError;
+pub const AllErrors = ZowError || std.mem.Allocator.Error || std.Io.File.OpenError || std.Io.File.ReadError || std.Io.File.WriteError || std.Io.Dir.MakeError || std.Io.Dir.DeleteDirError || std.Io.Dir.DeleteFileError || std.Io.Dir.SymLinkError || std.Io.Dir.ReadLinkError || std.Io.Dir.RealPathError;
 
 pub fn formatError(err: anyerror, writer: anytype) !void {
     const msg = switch (err) {
@@ -76,21 +76,20 @@ pub fn fatalError(err: anyerror, comptime fmt: []const u8, args: anytype) noretu
     std.debug.print(fmt, args);
     std.debug.print(": ", .{});
     var buf: [256]u8 = undefined;
-    var fbs = std.io.fixedBufferStream(&buf);
-    formatError(err, fbs.writer()) catch {};
-    std.debug.print("{s}\n", .{fbs.getWritten()});
+    var writer: std.Io.Writer = .fixed(&buf);
+    formatError(err, &writer) catch {};
+    std.debug.print("{s}\n", .{buf[0..writer.end]});
     std.process.exit(1);
 }
 
 test "error formatting" {
     var buf: [256]u8 = undefined;
-    var fbs = std.io.fixedBufferStream(&buf);
-    const writer = fbs.writer();
+    var writer: std.Io.Writer = .fixed(&buf);
 
-    try formatError(error.InvalidPath, writer);
-    try std.testing.expectEqualStrings("Invalid path specified", fbs.getWritten());
+    try formatError(error.InvalidPath, &writer);
+    try std.testing.expectEqualStrings("Invalid path specified", buf[0..writer.end]);
 
-    fbs.reset();
-    try formatError(error.ConflictDetected, writer);
-    try std.testing.expectEqualStrings("Conflicts detected, operation aborted", fbs.getWritten());
+    writer.end = 0;
+    try formatError(error.ConflictDetected, &writer);
+    try std.testing.expectEqualStrings("Conflicts detected, operation aborted", buf[0..writer.end]);
 }

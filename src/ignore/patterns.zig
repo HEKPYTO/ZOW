@@ -11,7 +11,7 @@ pub const Pattern = struct {
     type: PatternType,
 
     pub fn init(pattern: []const u8) Pattern {
-        const is_path = std.mem.indexOfScalar(u8, pattern, '/') != null;
+        const is_path = std.mem.findScalar(u8, pattern, '/') != null;
         return .{
             .pattern = pattern,
             .type = if (is_path) .path else .basename,
